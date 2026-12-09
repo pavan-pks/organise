@@ -223,3 +223,22 @@ Organise was architected around the following core engineering specification:
   - `(public-event)/e/[slug]`: Strictly isolated white-label attendee microsite using explicit Drizzle column projection (`id`, `slug`, `title`, `eventType`, `startTime`, `endTime`, `seatLimit`, `requireApproval`, `publicModules`, `venue.name`, `venue.address`, public `scheduleItems` without `wasFixedByCritic`, and `APPROVED` count). Zero platform navbars, zero `"Organise"` branding, and zero internal budgets, checklists, or audit logs.
 - **Concurrency-Safe Seat-Capped RSVP (`src/actions/rsvp.ts`)**:
   - Uses a 2-statement `neon-http` transaction (`SELECT ... FROM events WHERE slug = $1 FOR UPDATE` followed by conditional `INSERT INTO registrations ... SELECT ...`) so PostgreSQL `READ COMMITTED` evaluates a fresh post-lock snapshot and strictly prevents overbooking under concurrent requests, returning an idempotent `QRCodeSVG` Event Pass (`ORG-XXXXXXXX`).
+
+---
+
+## 6. Project Build & Refinement Prompts
+
+In addition to the runtime LLM system prompts above, these are the key engineering and product prompts used to build, audit, and refine **Organise**:
+
+1. **Core Architecture & Multi-Agent Specification**
+   > Build Organise on Next.js 15 App Router, Neon Serverless PostgreSQL + Drizzle ORM, and a 3-agent orchestration loop (`Mastermind` on Groq, `Workhorse` on Gemini, `Devil's Advocate` on Groq) with deterministic TypeScript guardrails (`sum(plannedAmount) <= totalBudget`, zero schedule overlaps, venue capacity & collision checks), cross-provider `429`/timeout failover, `SELECT ... FOR UPDATE` atomic RSVPs, and strictly isolated white-label `/e/[slug]` microsites.
+2. **SaaS Positioning & Frontend Redesign**
+   > Review every frontend page (`/`, `/dashboard`, `/venues`, `/events/[id]`) and remove all internal engineering jargon (model names, provider labels, SQL locks, iteration counts) from user-facing SaaS copy. Keep technical internals documented in `README.md` and `PROMPTS.md` while presenting a clean, minimal SaaS interface.
+3. **Schedule Timeline, Dashboard Calendar & Minimal UI**
+   > Convert the Schedule tab into a vertical chronological timeline, add an interactive monthly Events Calendar on the right side of `/dashboard`, collapse unnecessary planner telemetry when idle, and keep the visual system minimal with warm paper surfaces, `1px` hairline borders, and tabular figures.
+4. **Clean Schedule Intervals**
+   > Align generated and deterministically repaired schedule block timings to clean 15-minute boundaries (`:00`, `:15`, `:30`, `:45`) whenever the event window allows, avoiding arbitrary minute splits like `10:28`.
+5. **12-Layer Agent Architecture Audit & Hardening**
+   > Audit the LLM wrapper, fallback loop, and persistence layers: fail fast on non-retryable errors in `isRetryableOrFallbackError`, surface offline fallback usage in the UI, batch child-table inserts in `persistEvent`, and record structured before/after repair diffs (`collectRepairDiffs`).
+6. **Dynamic SaaS Workspace Capabilities**
+   > Upgrade the workspace from read-only AI output to a full daily-use SaaS: add live search and event-type filtering on `/dashboard`, inline session add/remove on the Schedule timeline, new expense line-item creation on Budget, new task creation on the Checklist, and one-click Guest List CSV export.
