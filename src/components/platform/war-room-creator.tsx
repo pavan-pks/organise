@@ -730,7 +730,10 @@ export function WarRoomCreator({
 
         {/* Live Planning Progress (shown only once generation starts) */}
         {hasStarted ? (
-          <div className="flex flex-col justify-between rounded-[var(--radius-input)] border border-rule bg-paper p-5 lg:col-span-6">
+          <div
+            aria-live="polite"
+            className="flex flex-col justify-between rounded-[var(--radius-input)] border border-rule bg-paper p-5 lg:col-span-6"
+          >
             <div>
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>

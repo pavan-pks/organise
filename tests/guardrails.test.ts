@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  collectRepairDiffs,
   enforceDeterministicRepairs,
   runDeterministicGuardrails,
   type GuardrailInput,
@@ -403,6 +404,69 @@ describe("deterministic guardrails & repairs", () => {
       expect(repaired.budgetItems[1]?.plannedAmount).toBe(0);
       expect(repaired.budgetItems[1]?.wasFixedByCritic).toBe(false);
       expect(repaired.scheduleItems[0]?.wasFixedByCritic).toBe(false);
+    });
+
+    it("collects human-readable diffs via collectRepairDiffs and snaps packed schedule slots to 15-minute intervals", () => {
+      const overBudgetAndShifted: WorkhorseOutput = {
+        ...baseDraft,
+        scheduleItems: [
+          {
+            key: "sch_1",
+            startTime: "2026-12-20T08:00:00.000Z",
+            endTime: "2026-12-20T13:17:00.000Z",
+            activity: "Session 1",
+            owner: "Host",
+            wasFixedByCritic: false,
+          },
+          {
+            key: "sch_2",
+            startTime: "2026-12-20T12:00:00.000Z",
+            endTime: "2026-12-20T19:00:00.000Z",
+            activity: "Session 2",
+            owner: "Host",
+            wasFixedByCritic: false,
+          },
+        ],
+        budgetItems: [
+          {
+            key: "bud_1",
+            category: "Catering",
+            itemName: "Lunch",
+            plannedAmount: 60_000,
+            wasFixedByCritic: false,
+          },
+        ],
+      };
+
+      const rep = runDeterministicGuardrails({
+        totalBudget: 40_000,
+        seatLimit: 100,
+        venueCapacity: 150,
+        venueName: "Main Hall",
+        eventStart: BASE_START,
+        eventEnd: BASE_END,
+        existingVenueEvents: [],
+        scheduleItems: overBudgetAndShifted.scheduleItems,
+        budgetItems: overBudgetAndShifted.budgetItems,
+      });
+
+      const repaired = enforceDeterministicRepairs(overBudgetAndShifted, rep, {
+        totalBudget: 40_000,
+        eventStart: BASE_START,
+        eventEnd: BASE_END,
+      });
+
+      const diffs = collectRepairDiffs(overBudgetAndShifted, repaired);
+      expect(diffs.length).toBeGreaterThanOrEqual(2);
+      expect(diffs.some((d) => d.includes("Budget"))).toBe(true);
+      expect(diffs.some((d) => d.includes("Schedule"))).toBe(true);
+
+      for (const item of repaired.scheduleItems) {
+        const startMin = new Date(item.startTime).getUTCMinutes();
+        const endMin = new Date(item.endTime).getUTCMinutes();
+        expect([0, 15, 30, 45]).toContain(startMin);
+        expect([0, 15, 30, 45]).toContain(endMin);
+      }
     });
   });
 });

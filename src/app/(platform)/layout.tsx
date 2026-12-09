@@ -19,6 +19,12 @@ export default async function PlatformLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[var(--z-tooltip)] focus:rounded-[var(--radius-input)] focus:border focus:border-ink focus:bg-cotton focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
+      >
+        Skip to main content
+      </a>
       <PlatformNavbar
         user={
           user
@@ -30,7 +36,9 @@ export default async function PlatformLayout({
             : null
         }
       />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
       <Toaster richColors position="top-right" />
     </div>
   );
