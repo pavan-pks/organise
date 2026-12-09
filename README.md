@@ -1,11 +1,14 @@
-# ORGANISE (`organise.`)
+<div align="center">
+  <img src="./public/brand/cadence-final.svg" alt="Organise Cadence Logo" width="72" height="72" />
+  <h1>organise.</h1>
+  <p><strong>AI-orchestrated event operations studio backed by deterministic TypeScript guardrails, concurrency-safe PostgreSQL ticketing, and white-label attendee microsites.</strong></p>
 
-> **Multi-agent event operations studio backed by deterministic TypeScript guardrails, concurrency-safe PostgreSQL ticketing, and white-label attendee microsites.**
-
-[![Next.js 15](https://img.shields.io/badge/Next.js-15-black)](./package.json)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](./tsconfig.json)
-[![Drizzle ORM](https://img.shields.io/badge/Drizzle-ORM-green)](./drizzle.config.ts)
-[![Vitest](https://img.shields.io/badge/Tests-70%20Passing-brightgreen)](./tests)
+  [![Next.js 15](https://img.shields.io/badge/Next.js-15-161615?style=flat-square)](./package.json)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-0F766E?style=flat-square)](./tsconfig.json)
+  [![Drizzle ORM](https://img.shields.io/badge/Drizzle-Neon%20PostgreSQL-F5B700?style=flat-square)](./drizzle.config.ts)
+  [![Vitest](https://img.shields.io/badge/Tests-70%20Passing-16A34A?style=flat-square)](./tests)
+  [![Prompts](https://img.shields.io/badge/Prompts-Documented-161615?style=flat-square)](./PROMPTS.md)
+</div>
 
 ---
 
@@ -19,6 +22,16 @@ Generic AI planners generate static bullet lists that break the moment you try t
 - **Public pages leak** internal budgets, vendor notes, or platform branding.
 
 **Organise** solves every one of these failure modes by pairing a **3-role LLM orchestration loop** with **synchronous deterministic TypeScript guardrails**, **atomic PostgreSQL row locks**, and **route-isolated white-label microsites**.
+
+---
+
+## Product Showcase
+
+| Landing & 1-Click Sample Workspace | Organizer Dashboard & Events Calendar |
+| :---: | :---: |
+| ![Landing Page](./public/screenshots/landing.png) | ![Dashboard & Calendar](./public/screenshots/dashboard.png) |
+| **Chronological Schedule Timeline** | **White-Label Public Microsite (`/e/[slug]`)** |
+| ![Schedule Timeline](./public/screenshots/schedule-timeline.png) | ![White-Label Microsite](./public/screenshots/public-microsite.png) |
 
 ---
 
@@ -65,12 +78,12 @@ Generic AI planners generate static bullet lists that break the moment you try t
 
 ---
 
-## What Makes It Stand Out (Evaluator Highlights)
+## Evaluator Highlights
 
 | Evaluation Dimension | Implementation & Proof | Source |
 | :--- | :--- | :--- |
 | **Hybrid Multi-Agent Loop** | Bounded 2-iteration loop (`Mastermind` → `Workhorse` → `Guardrails + Devil's Advocate`) streaming live SSE progress with structured Zod validation at every hop. | [`src/lib/agents.ts`](./src/lib/agents.ts), [`PROMPTS.md`](./PROMPTS.md) |
-| **Cross-Provider Failover** | Automatic failover (`Groq ↔ Gemini`) on `429`, `502`/`503`/`404`, timeouts (`AbortSignal.timeout`), or malformed JSON/Zod errors, with an offline deterministic synthesizer fallback when API keys are absent. | [`src/lib/llm.ts`](./src/lib/llm.ts) |
+| **Cross-Provider Failover** | Automatic failover (`Groq ↔ Gemini`) on `429`, `502`/`503`/`404`, timeouts (`AbortSignal.timeout`), or malformed JSON/Zod errors, failing fast on non-retryable bugs, with an offline deterministic synthesizer fallback. | [`src/lib/llm.ts`](./src/lib/llm.ts) |
 | **Deterministic Guardrails** | Pure TypeScript engine guaranteeing `sum(plannedAmount) <= totalBudget`, zero schedule overlaps, strict `[start, end]` containment, `seatLimit <= venue.capacity`, and 15-minute schedule snapping (`:00`, `:15`, `:30`, `:45`). | [`src/lib/guardrails.ts`](./src/lib/guardrails.ts) |
 | **Concurrency-Safe RSVPs** | 2-statement `neon-http` transaction (`SELECT ... FOR UPDATE` + conditional `INSERT`/`UPDATE`) prevents overbooking under simultaneous signups and routes overflow to `WAITLIST`. | [`src/actions/rsvp.ts`](./src/actions/rsvp.ts), [`src/actions/events.ts`](./src/actions/events.ts) |
 | **White-Label Isolation** | Dedicated `(public-event)` route group with zero platform navbar, zero Organise branding, zero internal budgets/audits, and isolated `generateMetadata`. | [`src/app/(public-event)/e/[slug]/page.tsx`](./src/app/(public-event)/e/[slug]/page.tsx) |
@@ -111,7 +124,9 @@ All checks run offline with zero external API keys required:
 | **Unit & Integration** | `npm test` | **9 test files, 70 passing tests**: schemas, scrypt/HMAC auth, LLM 429/timeout failover, deterministic guardrails & repairs, 2-iteration agent loop, API/actions, 50-way concurrent RSVP race, challenger edge cases, and white-label isolation |
 | **Production Build** | `npm run build` | Optimized Next.js 15 App Router production bundle |
 
-### Test Suite Breakdown (`tests/`)
+<details>
+<summary><strong>Test Suite Breakdown (9 files · 70 passing tests)</strong></summary>
+
 - [`tests/agents.test.ts`](./tests/agents.test.ts) — Multi-agent 2-iteration repair loop & fallback paths
 - [`tests/guardrails.test.ts`](./tests/guardrails.test.ts) — Budget cap, overlap, bounds, and deterministic repair math
 - [`tests/llm-fallback.test.ts`](./tests/llm-fallback.test.ts) — `Groq ↔ Gemini` failover on `429`/`503`/timeout & strict `DISABLE_DETERMINISTIC_FALLBACK` mode
@@ -119,6 +134,8 @@ All checks run offline with zero external API keys required:
 - [`tests/white-label.test.ts`](./tests/white-label.test.ts) — Zero Organise branding/budget leakage on `/e/[slug]`
 - [`tests/challenger-regression.test.ts`](./tests/challenger-regression.test.ts) — Edge-case regressions (0-budget, 1-ms window, overnight IST shifts, nested SDK 429 shapes, 50 concurrent RSVPs)
 - [`tests/api-and-actions.test.ts`](./tests/api-and-actions.test.ts), [`tests/auth-session.test.ts`](./tests/auth-session.test.ts), [`tests/schemas.test.ts`](./tests/schemas.test.ts)
+
+</details>
 
 ---
 
@@ -136,39 +153,15 @@ All checks run offline with zero external API keys required:
 
 ## Local Setup
 
-### 1. Install Dependencies
-
 ```bash
+# 1. Install dependencies
 npm install
-```
 
-### 2. Configure Environment Variables
-
-Copy `.env.example` to `.env.local` (or `.env`) and fill in your credentials:
-
-```bash
+# 2. Configure environment variables
 cp .env.example .env.local
-```
+# Fill in DATABASE_URL, AUTH_SECRET, GEMINI_API_KEY, and GROQ_API_KEY
 
-```env
-DATABASE_URL="postgresql://user:password@ep-example.us-east-2.aws.neon.tech/organise?sslmode=require"
-AUTH_SECRET="replace-with-32-plus-char-random-secret"
-GEMINI_API_KEY="your-gemini-api-key"
-GROQ_API_KEY="your-groq-api-key"
-```
-
-Optional model overrides (defaults shown):
-
-```env
-GROQ_MASTERMIND_MODEL="qwen/qwen3.8-27b"
-GEMINI_WORKHORSE_MODEL="gemini-3.8-flash"
-GEMINI_FALLBACK_MODEL="gemini-3.5-flash-lite"
-GROQ_CRITIC_MODEL="openai/gpt-oss-120b"
-```
-
-### 3. Push Schema & Run
-
-```bash
+# 3. Push schema to Neon & start dev server
 npm run db:push
 npm run dev
 ```
@@ -177,6 +170,7 @@ Open `http://localhost:3000`.
 
 ---
 
-## Prompt & Orchestration Documentation
+## Prompt & Brand Assets
 
-All system prompts (`MASTERMIND_SYSTEM_PROMPT`, `WORKHORSE_SYSTEM_PROMPT`, `CRITIC_SYSTEM_PROMPT`), JSON user payloads, Zod schemas, normalization rules, and guardrail checks are documented in full in [`PROMPTS.md`](./PROMPTS.md).
+- **Runtime & Build Prompts**: [`PROMPTS.md`](./PROMPTS.md)
+- **Brand Kit & Icons**: [`public/brand/`](./public/brand/)
