@@ -1,0 +1,207 @@
+================================================================================
+ORGANISE (organise.) — MASTER BLUEPRINT, REPO MANIFEST & LLM RULES
+Event       : PromptWars x Syntax Squad (Hack2skill) — 9 December 2026
+Build Window: 10:30 AM – 2:30 PM IST (HARD SUBMISSION DEADLINE: 2:30 PM IST)
+Tagline     : Three AI minds. Zero event chaos.
+================================================================================
+
+1. COMPETITION & SUBMISSION COMPLIANCE RULES
+--------------------------------------------------------------------------------
+- Participation Type : Solo / Individual only
+- Repository Rules   :
+  * Must be created ON OR AFTER 10:30 AM IST on 9 December 2026
+  * Public GitHub repository
+  * Single branch (`main`) ONLY — do not create extra branches
+  * Total repository size strictly < 10 MB
+  * ZERO secrets, API keys, passwords, or `.env` files committed
+- Mandatory Submission Links (Max 2 attempts on Hack2skill before 2:30 PM IST):
+  1. Public GitHub Repository Link (source code + documented prompts + README.md)
+  2. Public Deployed Live Project Link (Vercel) — also linked inside README.md
+  3. Public LinkedIn Post Link (showcasing project, tagging @Syntax Squad &
+     @Hack2skill, and including the GitHub repository link)
+- Judging Rubric Optimization (100 Points):
+  * Creativity & Innovation (20 pts) : Live 3-Agent War Room + dynamic microsites
+  * Problem-Solving (20 pts)         : Prevents budget overruns, schedule clashes,
+                                       venue collisions, & seat overbooking
+  * Output Quality (20 pts)          : Primary tie-breaker; polished UI, zero
+                                       crashes, 1-click demo presets
+  * Prompt Clarity (15 pts)          : Role-separated system prompts documented
+                                       clearly in README.md and PROMPTS.md
+  * Accuracy & Relevance (15 pts)    : Deterministic TS math/time/venue guardrails
+  * Presentation (10 pts)            : Clear README.md, live URL, & LinkedIn post
+
+2. TECH STACK (< 10 MB REPO, $0 FREE TIER)
+--------------------------------------------------------------------------------
+- Framework   : Next.js (App Router, TypeScript, Tailwind CSS)
+- Database    : Neon Serverless PostgreSQL + Drizzle ORM (`drizzle-kit`)
+- Auth        : Lightweight Session Auth + 1-Click "Demo Organizer Login" button
+- Hybrid AI   : Automatic 429 Fallback between Groq & Gemini:
+  * Mastermind (Planner)         : Groq (`qwen/qwen3.8-27b`)
+  * Workhorse (Executor/Patcher) : Gemini (`gemini-3.8-flash` / `3.5-flash-lite`)
+  * Devil's Advocate (Auditor)   : Groq (`openai/gpt-oss-120b`) + TS Guardrails
+- UI & QR     : `lucide-react`, `sonner`, `zod`, `nanoid`, `qrcode.react`
+- Deployment  : Vercel
+
+3. PROJECT FOLDER ARCHITECTURE & ROUTE ISOLATION
+--------------------------------------------------------------------------------
+organise/
+├── .gitignore                    # Blocks node_modules, .next, .env*, & large media
+├── .env.example                  # Placeholder env variable names only
+├── .cursorrules                  # Rules for AI coding assistant
+├── README.md                     # Overview, Live URL, Setup, & Documented Prompts
+├── PROMPTS.md                    # Full Agent System Prompts & Build Prompts
+├── BLUEPRINT.txt                 # This master specification
+├── drizzle.config.ts             # Drizzle Neon configuration
+├── package.json
+└── src/
+    ├── db/
+    │   ├── index.ts              # Neon serverless Drizzle HTTP client
+    │   └── schema.ts             # Postgres tables & relations
+    ├── lib/
+    │   ├── llm.ts                # Unified Gemini + Groq wrapper with 429 fallback
+    │   ├── schemas.ts            # Zod schemas for Agents & dynamic UI modules
+    │   ├── guardrails.ts         # Pure TS checks: budget sum, overlaps, venue clash
+    │   └── agents.ts             # Mastermind -> Workhorse -> Devil's Advocate loop
+    ├── actions/
+    │   ├── auth.ts               # Organizer login, signup & 1-click demo session
+    │   ├── venues.ts             # Reusable Venue CRUD Server Actions
+    │   ├── events.ts             # Actual spend, checklist toggles, guest approvals
+    │   └── rsvp.ts               # Atomic seat-checked public RSVP + QR ticket code
+    └── app/
+        ├── (platform)/           # Authenticated Organizer Studio (Platform Navbar)
+        │   ├── layout.tsx
+        │   ├── page.tsx          # Landing / Login + Demo Login
+        │   ├── dashboard/page.tsx# Multi-event dashboard + AI Creator + War Room
+        │   ├── venues/page.tsx   # Reusable Venues Manager
+        │   └── events/[id]/page.tsx # 4-Tab Workspace (Audit, Schedule, Budget, Guests)
+        ├── (public-event)/       # Isolated White-Label Microsite (ZERO platform links)
+        │   ├── layout.tsx        # Bare HTML wrapper; no navbar or platform links
+        │   └── e/[slug]/page.tsx # Dynamic event microsite + seat counter + QR Pass
+        └── api/
+            └── plan/route.ts     # SSE endpoint streaming live 3-Agent updates
+
+4. DATABASE SCHEMA (NEON POSTGRES + DRIZZLE)
+--------------------------------------------------------------------------------
+1. `users`          : id, name, email, password_hash, created_at
+2. `venues`         : id, user_id, name, address, capacity, amenities, created_at
+3. `events`         : id, user_id, venue_id (FK), slug (unique nanoid), title,
+                      event_type, start_time, end_time, total_budget, seat_limit,
+                      require_approval, public_modules (jsonb),
+                      agent_audit_log (jsonb), created_at
+4. `schedule_items` : id, event_id (FK), start_time, end_time, activity, owner,
+                      was_fixed_by_critic (boolean)
+5. `budget_items`   : id, event_id (FK), category, item_name, planned_amount,
+                      actual_spent, was_fixed_by_critic (boolean)
+6. `checklist_items`: id, event_id (FK), task, timeline_group, is_completed
+7. `registrations`  : id, event_id (FK), guest_name, guest_email,
+                      custom_answers (jsonb),
+                      status (PENDING | APPROVED | REJECTED | WAITLIST),
+                      ticket_code (unique nanoid), checked_in_at, created_at
+
+5. THE 3-AGENT ORCHESTRATION LOOP (/api/plan)
+--------------------------------------------------------------------------------
+Step 1 — MASTERMIND (Groq):
+  * Analyzes organizer prompt, selected venue, existing events at that venue,
+    budget cap, and guest count.
+  * Outputs structured strategy JSON: budget category limits, dynamic UI modules
+    for the event type (e.g., prize_pool & tracks for Hackathons; dress_code &
+    menu for Parties), and execution sub-tasks.
+
+Step 2 — WORKHORSE (Gemini Structured JSON):
+  * Generates concrete Schedule, Itemized Budget, Countdown Checklist, and
+    Public Microsite modules (`public_modules`).
+  * On revision loops, applies targeted fixes to flagged items.
+
+Step 3 — DETERMINISTIC GUARDRAILS + DEVIL'S ADVOCATE (Groq 120B):
+  * Hard Code Checks:
+    - sum(budget_items.planned_amount) <= events.total_budget
+    - Zero overlapping start/end times in schedule_items
+    - events.seat_limit <= venues.capacity
+    - Zero date/time collisions with organizer's other events at same venue
+  * AI Risk Audit:
+    - Missing setup/cleanup buffers, unrealistic per-head catering/AV costs,
+      missing backup/contingency items.
+  * Loop Gate: If issues exist and iteration < 2, sends errors back to Workhorse
+    to fix and flags repaired rows with `was_fixed_by_critic = true`.
+
+6. BULLETPROOF .GITIGNORE (SAVE AS `.gitignore`)
+--------------------------------------------------------------------------------
+/node_modules
+/.next/
+/out/
+/build
+.turbo
+.vercel
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.mp4
+*.mov
+*.zip
+*.tar.gz
+*.sqlite
+*.db
+
+7. REPO MANIFEST: WHAT TO INCLUDE VS. EXCLUDE
+--------------------------------------------------------------------------------
+INCLUDE IN GITHUB (`main` branch only):
+- `README.md` (Project summary, Live Vercel URL, setup guide, documented prompts)
+- `PROMPTS.md` (Exact Mastermind, Workhorse, Devil's Advocate & build prompts)
+- `BLUEPRINT.txt` (This file)
+- `.env.example` (Placeholder keys only: DATABASE_URL, GEMINI_API_KEY, GROQ_API_KEY, AUTH_SECRET)
+- `package.json`, `package-lock.json`, `drizzle.config.ts`, `tsconfig.json`, `next.config.*`
+- `src/` (All TypeScript application code)
+- `public/` (Tiny SVGs only; keep under 500 KB)
+
+NEVER INCLUDE IN GITHUB:
+- `.env.local` or any real API keys / database credentials
+- `node_modules/` or `.next/`
+- Large images, videos, or archives (keep total repo < 10 MB)
+- Extra git branches (keep ONLY `main`)
+
+8. STRICT RULES FOR AI CODING ASSISTANT (SAVE AS `.cursorrules`)
+--------------------------------------------------------------------------------
+- NEVER hardcode API keys, database URLs, or secrets anywhere in code or docs.
+- Keep dependencies minimal: Next.js, Tailwind, Drizzle, `@neondatabase/serverless`,
+  `@google/genai`, `groq-sdk`, `zod`, `nanoid`, `lucide-react`, `sonner`, `qrcode.react`.
+- Keep `public/` free of large binary assets so the repo stays under 10 MB.
+- Use Next.js Server Actions (`'use server'`) in `src/actions/*` for mutations
+  and a single SSE Route Handler (`src/app/api/plan/route.ts`) for the 3-Agent loop.
+- Wrap all LLM calls in `src/lib/llm.ts` with automatic 429 fallback between
+  Groq and Gemini, and cap agent revision loops at `maxIterations = 2`.
+- Enforce strict white-label isolation in `src/app/(public-event)/layout.tsx`:
+  NEVER render platform navbars, login links, budgets, or links back to Organise.
+- Use `tabular-nums` for currency (INR), times, and seat counts.
+- Provide 3 one-click Demo Presets ("College AI Hackathon", "50-Guest Birthday
+  Party", "1-Day Web Workshop") and a 1-click "Demo Organizer Login" button so
+  judges can test the entire end-to-end flow immediately.
+
+9. TIME-BOXED EXECUTION PLAN (11:07 AM – 2:30 PM IST)
+--------------------------------------------------------------------------------
+- 11:07 – 11:20 AM : Create fresh public GitHub repo `organise` (main branch),
+                     init Next.js, configure `.gitignore`, push Neon schema.
+- 11:20 – 12:05 PM : Implement `src/lib/llm.ts`, `schemas.ts`, `guardrails.ts`,
+                     `agents.ts`, and `/api/plan/route.ts` SSE stream.
+- 12:05 – 01:05 PM : Build Login + Demo Login, Reusable Venues, AI Event Creator
+                     with Live War Room stream, and 4-Tab Event Workspace.
+- 01:05 – 01:45 PM : Build Isolated `/e/[slug]` Dynamic Microsite, Seat-Capped
+                     RSVP, QR Event Pass, and Guest Approval/Check-In controls.
+- 01:45 – 02:05 PM : Deploy to Vercel, verify live URL in incognito, check repo
+                     size (< 10 MB) & single branch (`main`).
+- 02:05 – 02:25 PM : Finalize `README.md` & `PROMPTS.md` with all prompts + live
+                     URL, publish LinkedIn post tagging @Syntax Squad &
+                     @Hack2skill, and submit all 3 links before 2:30 PM IST.
+================================================================================

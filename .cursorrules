@@ -1,0 +1,14 @@
+- NEVER hardcode API keys, database URLs, or secrets anywhere in code or docs.
+- Keep dependencies minimal: Next.js, Tailwind, Drizzle, `@neondatabase/serverless`,
+  `@google/genai`, `groq-sdk`, `zod`, `nanoid`, `lucide-react`, `sonner`, `qrcode.react`.
+- Keep `public/` free of large binary assets so the repo stays under 10 MB.
+- Use Next.js Server Actions (`'use server'`) in `src/actions/*` for mutations
+  and a single SSE Route Handler (`src/app/api/plan/route.ts`) for the 3-Agent loop.
+- Wrap all LLM calls in `src/lib/llm.ts` with automatic 429 fallback between
+  Groq and Gemini, and cap agent revision loops at `maxIterations = 2`.
+- Enforce strict white-label isolation in `src/app/(public-event)/layout.tsx`:
+  NEVER render platform navbars, login links, budgets, or links back to Organise.
+- Use `tabular-nums` for currency (INR), times, and seat counts.
+- Provide 3 one-click Demo Presets ("College AI Hackathon", "50-Guest Birthday
+  Party", "1-Day Web Workshop") and a 1-click "Demo Organizer Login" button so
+  judges can test the entire end-to-end flow immediately.
