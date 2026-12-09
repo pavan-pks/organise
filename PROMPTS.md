@@ -242,3 +242,18 @@ In addition to the runtime LLM system prompts above, these are the key engineeri
    > Audit the LLM wrapper, fallback loop, and persistence layers: fail fast on non-retryable errors in `isRetryableOrFallbackError`, surface offline fallback usage in the UI, batch child-table inserts in `persistEvent`, and record structured before/after repair diffs (`collectRepairDiffs`).
 6. **Dynamic SaaS Workspace Capabilities**
    > Upgrade the workspace from read-only AI output to a full daily-use SaaS: add live search and event-type filtering on `/dashboard`, inline session add/remove on the Schedule timeline, new expense line-item creation on Budget, new task creation on the Checklist, and one-click Guest List CSV export.
+
+---
+
+## 7. Concrete Multi-Agent & Repair Trace Example
+
+When an organizer submits a brief (`"1-Day Web Workshop for 45 attendees within ₹30,000"`):
+
+1. **Mastermind Output (`qwen/qwen3.8-27b`)**:
+   - Sets category caps summing to `₹30,000` (`Venue & AV: ₹9,000`, `Catering: ₹12,000`, `Materials: ₹4,500`, `Contingency: ₹4,500`) and selects microsite modules (`prerequisites`, `learning_outcomes`, `speaker_bio`).
+2. **Workhorse Iteration 1 (`gemini-3.8-flash`)**:
+   - Generates a chronological schedule (`:00 / :15 / :30 / :45`), itemized INR budget, countdown checklist, and `publicModules`.
+3. **Deterministic Guardrails + Devil's Advocate (`openai/gpt-oss-120b`)**:
+   - If Iteration 1 has e.g. `sum(plannedAmount) = ₹32,000 > ₹30,000` (`BUDGET_EXCEEDED`) or a missing teardown buffer (`WARNING`), Iteration 2 (`REVISION_PATCH`) routes the exact violations back to Workhorse.
+4. **Iteration 2 + Safety Net (`enforceDeterministicRepairs` + `collectRepairDiffs`)**:
+   - Modified items are flagged `wasFixedByCritic = true`, `sum(plannedAmount) <= 30,000` is mathematically guaranteed, and any remaining boundary issues are snapped to 15-minute intervals before atomic persistence.

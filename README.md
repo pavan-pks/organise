@@ -3,10 +3,17 @@
   <h1>organise.</h1>
   <p><strong>AI-orchestrated event operations studio backed by deterministic TypeScript guardrails, concurrency-safe PostgreSQL ticketing, and white-label attendee microsites.</strong></p>
 
+  <p>
+    <a href="https://organise-delta.vercel.app/"><strong>Live App</strong></a> ·
+    <a href="https://youtu.be/QQPL3Fy8sAk"><strong>Demo Video</strong></a> ·
+    <a href="./PROMPTS.md"><strong>Prompt Specification</strong></a>
+  </p>
+
   [![Next.js 15](https://img.shields.io/badge/Next.js-15-161615?style=flat-square)](./package.json)
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-0F766E?style=flat-square)](./tsconfig.json)
   [![Drizzle ORM](https://img.shields.io/badge/Drizzle-Neon%20PostgreSQL-F5B700?style=flat-square)](./drizzle.config.ts)
   [![Vitest](https://img.shields.io/badge/Tests-70%20Passing-16A34A?style=flat-square)](./tests)
+  [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-161615?style=flat-square)](./.github/workflows/ci.yml)
   [![Prompts](https://img.shields.io/badge/Prompts-Documented-161615?style=flat-square)](./PROMPTS.md)
 </div>
 
