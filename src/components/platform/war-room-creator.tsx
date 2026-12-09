@@ -617,7 +617,7 @@ export function WarRoomCreator({
                   value={totalBudget}
                   disabled={isRunning}
                   onChange={(e) => setTotalBudget(Number(e.target.value))}
-                  className="field-input fig pl-7"
+                  className="field-input fig pl-8"
                 />
               </div>
               <p className="fig mt-1 text-xs text-muted">

@@ -102,16 +102,18 @@
   font-weight: 500;
 }
 
-.field-input {
-  width: 100%;
-  min-height: 40px;
-  border-radius: var(--radius-input);
-  border: 1px solid var(--color-rule-2);
-  background-color: var(--color-cotton);
-  padding: 0 var(--space-sm);
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-  transition: border-color var(--dur-micro) var(--ease-out);
+@layer components {
+  .field-input {
+    width: 100%;
+    min-height: 40px;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--color-rule-2);
+    background-color: var(--color-cotton);
+    padding: 0 var(--space-sm);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
 }
 
 .field-input::placeholder {
