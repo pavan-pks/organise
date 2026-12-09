@@ -754,71 +754,81 @@ export function WarRoomCreator({
                 ) : null}
               </div>
 
-              <div className="space-y-2.5">
-                {stageOrder.map((key) => {
+              <div className="divide-y divide-rule overflow-hidden rounded-[var(--radius-input)] border border-rule bg-cotton">
+                {stageOrder.map((key, idx) => {
                   const card = stages[key];
-                  const Icon = getStageIcon(key);
-                  const stateClass =
-                    card.status === "running"
-                      ? "border-ink bg-band-butter"
-                      : card.status === "done"
-                        ? "border-success/30 bg-band-mint/45"
-                        : card.status === "warning"
-                          ? "border-accent bg-band-butter/60"
-                          : "border-rule bg-cotton";
+                  const isActive = card.status === "running";
+                  const isDone = card.status === "done";
+                  const isWarn = card.status === "warning";
 
                   return (
                     <div
                       key={key}
-                      className={`rounded-[var(--radius-input)] border p-3 transition-colors duration-[var(--dur-micro)] ${stateClass}`}
+                      className={`px-4 py-3 transition-colors duration-[var(--dur-micro)] ${
+                        isActive ? "bg-band-butter/40" : ""
+                      }`}
                     >
-                      <div className="flex items-start gap-3">
-                        <div
-                          className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-input)] ${
-                            card.status === "running"
-                              ? "bg-board text-board-type"
-                              : card.status === "done"
-                                ? "bg-success/12 text-success"
-                                : card.status === "warning"
-                                  ? "bg-accent/20 text-accent-ink"
-                                  : "bg-paper-2 text-muted"
-                          }`}
-                        >
-                          {card.status === "running" ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Icon className="h-3.5 w-3.5" />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-xs font-semibold text-ink">
-                                {card.label}
-                              </p>
-                              <span className="text-xs text-muted">
-                                {card.subtitle}
-                              </span>
-                            </div>
-                            {card.iteration > 1 ? (
-                              <span className="coral-seal text-xs">
-                                <Wrench className="h-3 w-3" />
-                                Refined
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                            {card.message}
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className={`fig flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                              isActive
+                                ? "bg-board text-board-type"
+                                : isDone
+                                  ? "bg-success/12 text-success"
+                                  : isWarn
+                                    ? "bg-accent/25 text-ink"
+                                    : "bg-paper-2 text-muted"
+                            }`}
+                          >
+                            {isActive ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : isDone ? (
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                            ) : (
+                              idx + 1
+                            )}
+                          </span>
+                          <p
+                            className={`truncate text-sm font-medium ${
+                              card.status === "idle" ? "text-muted" : "text-ink"
+                            }`}
+                          >
+                            {card.label.replace(/^\d+\.\s*/, "")}
                           </p>
-                          {card.details && card.details.length > 0 ? (
-                            <ul className="mt-1.5 space-y-0.5 text-xs text-muted">
-                              {card.details.map((d, i) => (
-                                <li key={i}>{d}</li>
-                              ))}
-                            </ul>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          {card.iteration > 1 ? (
+                            <span className="coral-seal text-xs">Refined</span>
                           ) : null}
+                          <span
+                            className={`text-xs ${
+                              isActive
+                                ? "font-medium text-ink"
+                                : isDone
+                                  ? "text-success"
+                                  : isWarn
+                                    ? "text-accent-ink"
+                                    : "text-muted"
+                            }`}
+                          >
+                            {isActive
+                              ? "Running"
+                              : isDone
+                                ? "Done"
+                                : isWarn
+                                  ? "Adjusted"
+                                  : "Pending"}
+                          </span>
                         </div>
                       </div>
+
+                      {card.status !== "idle" ? (
+                        <p className="mt-1.5 pl-9 text-xs leading-relaxed text-muted">
+                          {card.message}
+                        </p>
+                      ) : null}
                     </div>
                   );
                 })}
