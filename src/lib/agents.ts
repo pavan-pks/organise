@@ -11,6 +11,7 @@ import {
 } from "@/db/schema";
 import { getSessionUser, type SessionUser } from "@/lib/auth-session";
 import {
+  collectRepairDiffs,
   enforceDeterministicRepairs,
   runDeterministicGuardrails,
   type GuardrailReport,
@@ -1289,6 +1290,7 @@ export async function runThreeAgentPlan(
         eventStart: input.startTime,
         eventEnd: input.endTime,
       });
+      const repairDiffs = collectRepairDiffs(activeDraft, repairedDraft);
       currentDraft = repairedDraft;
 
       const repairedReport = runDeterministicGuardrails({
@@ -1304,6 +1306,19 @@ export async function runThreeAgentPlan(
       });
       finalViolations = repairedReport.violations;
 
+      if (repairDiffs.length > 0) {
+        steps.push({
+          agent: "guardrails",
+          iteration,
+          provider: "typescript",
+          model: "deterministic-ts",
+          fallbackUsed: false,
+          durationMs: 0,
+          status: repairedReport.passed ? "done" : "warning",
+          summary: `Auto-repaired ${repairDiffs.length} item(s): ${repairDiffs.slice(0, 3).join("; ")}`,
+        });
+      }
+
       await emitEvent(deps.onEvent, {
         type: "stage",
         agent: "guardrails",
@@ -1317,6 +1332,7 @@ export async function runThreeAgentPlan(
         payload: {
           repaired: true,
           passed: repairedReport.passed,
+          repairs: repairDiffs,
           violations: repairedReport.violations,
         },
       });
@@ -1565,41 +1581,59 @@ export async function handlePlanPost(
       }
 
       try {
+        const batchQueries = [];
+
         if (payload.plan.scheduleItems.length > 0) {
-          await db.insert(scheduleItems).values(
-            payload.plan.scheduleItems.map((item) => ({
-              eventId: insertedEvent.id,
-              startTime: new Date(item.startTime),
-              endTime: new Date(item.endTime),
-              activity: item.activity,
-              owner: item.owner,
-              wasFixedByCritic: item.wasFixedByCritic,
-            })),
+          batchQueries.push(
+            db.insert(scheduleItems).values(
+              payload.plan.scheduleItems.map((item) => ({
+                eventId: insertedEvent.id,
+                startTime: new Date(item.startTime),
+                endTime: new Date(item.endTime),
+                activity: item.activity,
+                owner: item.owner,
+                wasFixedByCritic: item.wasFixedByCritic,
+              })),
+            ),
           );
         }
 
         if (payload.plan.budgetItems.length > 0) {
-          await db.insert(budgetItems).values(
-            payload.plan.budgetItems.map((item) => ({
-              eventId: insertedEvent.id,
-              category: item.category,
-              itemName: item.itemName,
-              plannedAmount: item.plannedAmount,
-              actualSpent: 0,
-              wasFixedByCritic: item.wasFixedByCritic,
-            })),
+          batchQueries.push(
+            db.insert(budgetItems).values(
+              payload.plan.budgetItems.map((item) => ({
+                eventId: insertedEvent.id,
+                category: item.category,
+                itemName: item.itemName,
+                plannedAmount: item.plannedAmount,
+                actualSpent: 0,
+                wasFixedByCritic: item.wasFixedByCritic,
+              })),
+            ),
           );
         }
 
         if (payload.plan.checklistItems.length > 0) {
-          await db.insert(checklistItems).values(
-            payload.plan.checklistItems.map((item) => ({
-              eventId: insertedEvent.id,
-              task: item.task,
-              timelineGroup: item.timelineGroup,
-              isCompleted: false,
-            })),
+          batchQueries.push(
+            db.insert(checklistItems).values(
+              payload.plan.checklistItems.map((item) => ({
+                eventId: insertedEvent.id,
+                task: item.task,
+                timelineGroup: item.timelineGroup,
+                isCompleted: false,
+              })),
+            ),
           );
+        }
+
+        if (batchQueries.length > 0) {
+          if (typeof (db as { batch?: (q: unknown[]) => Promise<unknown> }).batch === "function") {
+            await (db as unknown as { batch: (q: unknown[]) => Promise<unknown> }).batch(batchQueries);
+          } else {
+            for (const q of batchQueries) {
+              await q;
+            }
+          }
         }
       } catch (childErr) {
         await db.delete(events).where(eq(events.id, insertedEvent.id));

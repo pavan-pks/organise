@@ -190,6 +190,7 @@ export function WarRoomCreator({
   const [stages, setStages] =
     useState<Record<SSEStageAgent, StageCardState>>(INITIAL_STAGES);
   const [repairEvents, setRepairEvents] = useState<string[]>([]);
+  const [usedOfflineFallback, setUsedOfflineFallback] = useState(false);
   const [completedResult, setCompletedResult] = useState<{
     eventId: number;
     slug: string;
@@ -246,6 +247,7 @@ export function WarRoomCreator({
   const resetPlanner = () => {
     setStages(INITIAL_STAGES);
     setRepairEvents([]);
+    setUsedOfflineFallback(false);
     setStreamError(null);
     setCompletedResult(null);
   };
@@ -335,6 +337,9 @@ export function WarRoomCreator({
         }
 
         if (parsedEvent.type === "stage") {
+          if (parsedEvent.provider === "deterministic-fallback") {
+            setUsedOfflineFallback(true);
+          }
           const details = extractStageDetails(parsedEvent);
           setStages((prev) => ({
             ...prev,
@@ -827,6 +832,13 @@ export function WarRoomCreator({
                       <li key={idx}>{ev}</li>
                     ))}
                   </ul>
+                </div>
+              ) : null}
+
+              {usedOfflineFallback ? (
+                <div className="mt-3 rounded-[var(--radius-input)] border border-rule bg-band-butter px-3 py-2.5 text-xs text-ink-2">
+                  Generated using the built-in offline template planner because
+                  live AI services were unreachable.
                 </div>
               ) : null}
             </div>

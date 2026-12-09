@@ -12,10 +12,12 @@ import {
   ClipboardCheck,
   Clock,
   Copy,
+  Download,
   ExternalLink,
   ListChecks,
   Loader2,
   MapPin,
+  Plus,
   QrCode,
   ShieldAlert,
   ShieldCheck,
@@ -28,8 +30,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  addBudgetItemAction,
+  addChecklistItemAction,
+  addScheduleItemAction,
   checkInGuestAction,
   deleteEventAction,
+  deleteScheduleItemAction,
   toggleChecklistItemAction,
   updateBudgetActualSpendAction,
   updateRegistrationStatusAction,
@@ -154,6 +160,131 @@ export function EventWorkspace({
   // Copy & Delete states
   const [copiedLink, setCopiedLink] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // Dynamic Schedule / Budget / Checklist creation states
+  const [showAddSession, setShowAddSession] = useState(false);
+  const [newActivity, setNewActivity] = useState("");
+  const [newOwner, setNewOwner] = useState("Organizer");
+  const [newSessionStart, setNewSessionStart] = useState(() =>
+    event.startTime.slice(0, 16),
+  );
+  const [newSessionEnd, setNewSessionEnd] = useState(() =>
+    event.endTime.slice(0, 16),
+  );
+  const [deletingSessionId, setDeletingSessionId] = useState<number | null>(null);
+
+  const [showAddBudget, setShowAddBudget] = useState(false);
+  const [newBudgetCategory, setNewBudgetCategory] = useState("Operations");
+  const [newBudgetItemName, setNewBudgetItemName] = useState("");
+  const [newBudgetAmount, setNewBudgetAmount] = useState("2500");
+
+  const [newTaskText, setNewTaskText] = useState("");
+  const [newTaskGroup, setNewTaskGroup] = useState("Event Day");
+
+  const handleAddSession = (e: React.FormEvent) => {
+    e.preventDefault();
+    startTransition(async () => {
+      const res = await addScheduleItemAction({
+        eventId: event.id,
+        activity: newActivity,
+        owner: newOwner,
+        startTime: new Date(newSessionStart).toISOString(),
+        endTime: new Date(newSessionEnd).toISOString(),
+      });
+      if (res.ok) {
+        toast.success("Session added to timeline");
+        setNewActivity("");
+        setShowAddSession(false);
+        router.refresh();
+      } else {
+        toast.error(res.error);
+      }
+    });
+  };
+
+  const handleDeleteSession = (scheduleItemId: number) => {
+    setDeletingSessionId(scheduleItemId);
+    startTransition(async () => {
+      const res = await deleteScheduleItemAction({
+        eventId: event.id,
+        scheduleItemId,
+      });
+      if (res.ok) {
+        toast.success("Session removed");
+        router.refresh();
+      } else {
+        toast.error(res.error);
+      }
+      setDeletingSessionId(null);
+    });
+  };
+
+  const handleAddBudgetItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    const plannedAmount = Number(newBudgetAmount);
+    if (!Number.isInteger(plannedAmount) || plannedAmount < 0) {
+      toast.error("Planned amount must be a whole rupee integer.");
+      return;
+    }
+    startTransition(async () => {
+      const res = await addBudgetItemAction({
+        eventId: event.id,
+        category: newBudgetCategory,
+        itemName: newBudgetItemName,
+        plannedAmount,
+      });
+      if (res.ok) {
+        toast.success("Budget item added");
+        setNewBudgetItemName("");
+        setShowAddBudget(false);
+        router.refresh();
+      } else {
+        toast.error(res.error);
+      }
+    });
+  };
+
+  const handleAddChecklistTask = (e: React.FormEvent) => {
+    e.preventDefault();
+    startTransition(async () => {
+      const res = await addChecklistItemAction({
+        eventId: event.id,
+        task: newTaskText,
+        timelineGroup: newTaskGroup,
+      });
+      if (res.ok) {
+        toast.success("Task added to checklist");
+        setNewTaskText("");
+        router.refresh();
+      } else {
+        toast.error(res.error);
+      }
+    });
+  };
+
+  const handleExportGuestsCsv = () => {
+    const header = ["Name", "Email", "Status", "Ticket Code", "Checked In At"];
+    const rows = registrations.map((r) => [
+      r.guestName,
+      r.guestEmail,
+      r.status,
+      r.ticketCode,
+      r.checkedInAt ?? "",
+    ]);
+    const csv = [header, ...rows]
+      .map((cols) =>
+        cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","),
+      )
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${event.slug}-guests.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success("Guest list exported");
+  };
 
   const micrositePath = `/e/${event.slug}`;
 
@@ -767,7 +898,7 @@ export function EventWorkspace({
               <div className="mt-4 space-y-5">
                 {checklistGroups.map(([groupName, items]) => (
                   <div key={groupName} className="space-y-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <h3 className="text-xs font-semibold text-muted">
                       {groupName}
                     </h3>
                     <div className="space-y-2">
@@ -777,23 +908,23 @@ export function EventWorkspace({
                         return (
                           <label
                             key={item.id}
-                            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+                            className={`flex cursor-pointer items-start gap-3 rounded-[var(--radius-input)] border p-3 transition-colors ${
                               checked
-                                ? "border-emerald-200 bg-emerald-50/40"
-                                : "border-slate-200 bg-white hover:bg-slate-50"
+                                ? "border-success/30 bg-band-mint/40"
+                                : "border-rule bg-paper hover:bg-paper-2"
                             }`}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
                               onChange={() => handleToggleChecklist(item)}
-                              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                              className="mt-0.5 h-4 w-4 rounded border-rule-2 accent-board"
                             />
                             <span
                               className={`text-xs leading-relaxed ${
                                 checked
-                                  ? "text-slate-500 line-through"
-                                  : "font-medium text-slate-900"
+                                  ? "text-muted line-through"
+                                  : "font-medium text-ink"
                               }`}
                             >
                               {item.task}
@@ -804,6 +935,40 @@ export function EventWorkspace({
                     </div>
                   </div>
                 ))}
+
+                <form
+                  onSubmit={handleAddChecklistTask}
+                  className="flex flex-wrap gap-2 border-t border-rule pt-4"
+                >
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={240}
+                    value={newTaskText}
+                    onChange={(e) => setNewTaskText(e.target.value)}
+                    placeholder="Add a prep task..."
+                    className="field-input min-w-0 flex-1"
+                  />
+                  <select
+                    value={newTaskGroup}
+                    onChange={(e) => setNewTaskGroup(e.target.value)}
+                    aria-label="Task timeline group"
+                    className="field-input w-32"
+                  >
+                    <option value="T-7 Days">T-7 Days</option>
+                    <option value="T-1 Day">T-1 Day</option>
+                    <option value="Event Day">Event Day</option>
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="btn-ink min-h-10 px-3 text-xs"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add</span>
+                  </button>
+                </form>
               </div>
             </section>
           </div>
@@ -822,10 +987,104 @@ export function EventWorkspace({
                 Chronological run-of-show in Asia/Kolkata (IST).
               </p>
             </div>
-            <span className="coral-seal fig text-xs">
-              {scheduleItems.length} session{scheduleItems.length === 1 ? "" : "s"}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="coral-seal fig text-xs">
+                {scheduleItems.length} session{scheduleItems.length === 1 ? "" : "s"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAddSession((prev) => !prev)}
+                className="btn-ink min-h-9 px-3 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{showAddSession ? "Cancel" : "Add session"}</span>
+              </button>
+            </div>
           </div>
+
+          {showAddSession ? (
+            <form
+              onSubmit={handleAddSession}
+              className="mb-6 grid gap-3 rounded-[var(--radius-input)] border border-rule bg-paper p-4 sm:grid-cols-12"
+            >
+              <div className="sm:col-span-4">
+                <label
+                  htmlFor="new-session-activity"
+                  className="mb-1 block text-xs font-medium text-ink"
+                >
+                  Session activity
+                </label>
+                <input
+                  id="new-session-activity"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={200}
+                  value={newActivity}
+                  onChange={(e) => setNewActivity(e.target.value)}
+                  placeholder="Lightning talks & Q&A"
+                  className="field-input"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="new-session-owner"
+                  className="mb-1 block text-xs font-medium text-ink"
+                >
+                  Owner
+                </label>
+                <input
+                  id="new-session-owner"
+                  type="text"
+                  required
+                  value={newOwner}
+                  onChange={(e) => setNewOwner(e.target.value)}
+                  className="field-input"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="new-session-start"
+                  className="mb-1 block text-xs font-medium text-ink"
+                >
+                  Start
+                </label>
+                <input
+                  id="new-session-start"
+                  type="datetime-local"
+                  required
+                  value={newSessionStart}
+                  onChange={(e) => setNewSessionStart(e.target.value)}
+                  className="field-input fig"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="new-session-end"
+                  className="mb-1 block text-xs font-medium text-ink"
+                >
+                  End
+                </label>
+                <input
+                  id="new-session-end"
+                  type="datetime-local"
+                  required
+                  value={newSessionEnd}
+                  onChange={(e) => setNewSessionEnd(e.target.value)}
+                  className="field-input fig"
+                />
+              </div>
+              <div className="flex items-end sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="btn-ink w-full text-xs"
+                >
+                  Save session
+                </button>
+              </div>
+            </form>
+          ) : null}
 
           {scheduleItems.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted">
@@ -888,12 +1147,27 @@ export function EventWorkspace({
                         </p>
                       </div>
 
-                      {item.wasFixedByCritic ? (
-                        <span className="coral-seal text-xs">
-                          <Wrench className="h-3 w-3" />
-                          Auto-adjusted
-                        </span>
-                      ) : null}
+                      <div className="flex items-center gap-2">
+                        {item.wasFixedByCritic ? (
+                          <span className="coral-seal text-xs">
+                            <Wrench className="h-3 w-3" />
+                            Auto-adjusted
+                          </span>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSession(item.id)}
+                          disabled={isPending && deletingSessionId === item.id}
+                          aria-label={`Remove ${item.activity}`}
+                          className="rounded-[var(--radius-input)] border border-rule bg-cotton p-1.5 text-muted transition-colors duration-[var(--dur-micro)] hover:border-error hover:text-error disabled:opacity-50"
+                        >
+                          {deletingSessionId === item.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </li>
                 );
@@ -989,10 +1263,88 @@ export function EventWorkspace({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <h2 className="mb-4 text-base font-bold text-slate-950">
-              Itemized INR Budget &amp; Actual Spend Tracker
-            </h2>
+          <section className="stock p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-base font-semibold text-ink">
+                Itemized INR budget &amp; actual spend tracker
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAddBudget((prev) => !prev)}
+                className="btn-ink min-h-9 px-3 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{showAddBudget ? "Cancel" : "Add line item"}</span>
+              </button>
+            </div>
+
+            {showAddBudget ? (
+              <form
+                onSubmit={handleAddBudgetItem}
+                className="mb-5 grid gap-3 rounded-[var(--radius-input)] border border-rule bg-paper p-4 sm:grid-cols-12"
+              >
+                <div className="sm:col-span-3">
+                  <label
+                    htmlFor="new-budget-cat"
+                    className="mb-1 block text-xs font-medium text-ink"
+                  >
+                    Category
+                  </label>
+                  <input
+                    id="new-budget-cat"
+                    type="text"
+                    required
+                    value={newBudgetCategory}
+                    onChange={(e) => setNewBudgetCategory(e.target.value)}
+                    className="field-input"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label
+                    htmlFor="new-budget-name"
+                    className="mb-1 block text-xs font-medium text-ink"
+                  >
+                    Item name
+                  </label>
+                  <input
+                    id="new-budget-name"
+                    type="text"
+                    required
+                    minLength={2}
+                    value={newBudgetItemName}
+                    onChange={(e) => setNewBudgetItemName(e.target.value)}
+                    placeholder="Extra wireless lapel mics"
+                    className="field-input"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="new-budget-amount"
+                    className="mb-1 block text-xs font-medium text-ink"
+                  >
+                    Planned (₹)
+                  </label>
+                  <input
+                    id="new-budget-amount"
+                    type="number"
+                    min={0}
+                    required
+                    value={newBudgetAmount}
+                    onChange={(e) => setNewBudgetAmount(e.target.value)}
+                    className="field-input fig"
+                  />
+                </div>
+                <div className="flex items-end sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="btn-ink w-full text-xs"
+                  >
+                    Save item
+                  </button>
+                </div>
+              </form>
+            ) : null}
             <div className="space-y-3">
               {budgetItems.map((item) => {
                 const variance = item.plannedAmount - item.actualSpent;
@@ -1171,6 +1523,17 @@ export function EventWorkspace({
                   </button>
                 ))}
               </div>
+
+              {registrations.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={handleExportGuestsCsv}
+                  className="btn-card min-h-9 px-3 text-xs"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Export CSV</span>
+                </button>
+              ) : null}
             </div>
 
             {filteredRegistrations.length === 0 ? (

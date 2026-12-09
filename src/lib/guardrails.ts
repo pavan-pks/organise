@@ -509,3 +509,35 @@ export function enforceDeterministicRepairs(
     scheduleItems: repairedScheduleItems,
   };
 }
+
+export function collectRepairDiffs(
+  before: WorkhorseOutput,
+  after: WorkhorseOutput,
+): string[] {
+  const diffs: string[] = [];
+  const beforeBudgetMap = new Map(before.budgetItems.map((b) => [b.key, b]));
+  for (const item of after.budgetItems) {
+    const prev = beforeBudgetMap.get(item.key);
+    if (prev && prev.plannedAmount !== item.plannedAmount) {
+      diffs.push(
+        `Budget "${item.itemName}": adjusted ₹${prev.plannedAmount.toLocaleString("en-IN")} → ₹${item.plannedAmount.toLocaleString("en-IN")}`,
+      );
+    }
+  }
+
+  if (before.scheduleItems.length !== after.scheduleItems.length) {
+    diffs.push(
+      `Schedule: consolidated ${before.scheduleItems.length} blocks → ${after.scheduleItems.length} blocks to fit event window`,
+    );
+  } else {
+    const beforeScheduleMap = new Map(before.scheduleItems.map((s) => [s.key, s]));
+    for (const item of after.scheduleItems) {
+      const prev = beforeScheduleMap.get(item.key);
+      if (prev && (prev.startTime !== item.startTime || prev.endTime !== item.endTime)) {
+        diffs.push(`Schedule "${item.activity}": adjusted timing to fit bounds without overlap`);
+      }
+    }
+  }
+
+  return diffs;
+}

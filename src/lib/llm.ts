@@ -177,35 +177,62 @@ function describeError(error: unknown): string {
 }
 
 function isRetryableOrFallbackError(error: unknown): boolean {
-  if (error instanceof Error) {
-    const anyErr = error as {
-      status?: number;
-      statusCode?: number;
-      code?: string;
+  const retryableStatuses = new Set([401, 403, 404, 408, 429, 500, 502, 503, 504]);
+
+  if (typeof error === "object" && error !== null) {
+    const rec = error as {
+      status?: unknown;
+      statusCode?: unknown;
+      code?: unknown;
+      message?: unknown;
+      error?: {
+        status?: unknown;
+        statusCode?: unknown;
+        code?: unknown;
+        message?: unknown;
+      };
     };
-    const status = anyErr.status ?? anyErr.statusCode;
-    if (status && [401, 403, 404, 408, 429, 500, 502, 503, 504].includes(status)) {
-      return true;
+
+    const statusCandidates = [
+      rec.status,
+      rec.statusCode,
+      rec.code,
+      rec.error?.status,
+      rec.error?.statusCode,
+      rec.error?.code,
+    ];
+    for (const candidate of statusCandidates) {
+      if (typeof candidate === "number" && retryableStatuses.has(candidate)) {
+        return true;
+      }
     }
-    const msg = error.message.toLowerCase();
+
+    const msgText = [rec.message, rec.error?.message]
+      .filter((m): m is string => typeof m === "string")
+      .join(" ")
+      .toLowerCase();
+
     if (
-      msg.includes("429") ||
-      msg.includes("502") ||
-      msg.includes("503") ||
-      msg.includes("404") ||
-      msg.includes("rate limit") ||
-      msg.includes("timeout") ||
-      msg.includes("aborted") ||
-      msg.includes("network") ||
-      msg.includes("fetch failed") ||
-      msg.includes("missing") ||
-      msg.includes("json") ||
-      msg.includes("zod")
+      msgText.includes("429") ||
+      msgText.includes("502") ||
+      msgText.includes("503") ||
+      msgText.includes("404") ||
+      msgText.includes("rate limit") ||
+      msgText.includes("too many requests") ||
+      msgText.includes("timeout") ||
+      msgText.includes("timed out") ||
+      msgText.includes("aborted") ||
+      msgText.includes("network") ||
+      msgText.includes("fetch failed") ||
+      msgText.includes("missing") ||
+      msgText.includes("empty response") ||
+      msgText.includes("invalid json") ||
+      msgText.includes("zod")
     ) {
       return true;
     }
   }
-  return true;
+  return false;
 }
 
 async function invokeProvider<T>(params: {

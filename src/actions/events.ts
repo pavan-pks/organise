@@ -9,6 +9,7 @@ import {
   checklistItems,
   events,
   registrations,
+  scheduleItems,
 } from "@/db/schema";
 import { requireSessionUser } from "@/lib/auth-session";
 
@@ -656,4 +657,278 @@ export async function deleteEventAction(
     safeRevalidateEvent(input.eventId);
   }
   return result;
+}
+
+const AddScheduleItemSchema = z.object({
+  eventId: z.number().int().positive(),
+  activity: z.string().trim().min(2).max(200),
+  owner: z.string().trim().min(1).max(80),
+  startTime: z.string().min(1),
+  endTime: z.string().min(1),
+});
+
+export async function addScheduleItemAction(input: {
+  eventId: number;
+  activity: string;
+  owner: string;
+  startTime: string;
+  endTime: string;
+}): Promise<
+  | {
+      ok: true;
+      item: {
+        id: number;
+        startTime: string;
+        endTime: string;
+        activity: string;
+        owner: string;
+        wasFixedByCritic: boolean;
+      };
+    }
+  | { ok: false; error: string }
+> {
+  const session = await requireSessionUser();
+  const parsed = AddScheduleItemSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid schedule item.",
+    };
+  }
+
+  const start = new Date(parsed.data.startTime);
+  const end = new Date(parsed.data.endTime);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+    return { ok: false, error: "End time must be after start time." };
+  }
+
+  const db = getDb();
+  const [evt] = await db
+    .select({ id: events.id, startTime: events.startTime, endTime: events.endTime })
+    .from(events)
+    .where(and(eq(events.id, parsed.data.eventId), eq(events.userId, session.userId)))
+    .limit(1);
+
+  if (!evt) {
+    return { ok: false, error: "Event not found." };
+  }
+
+  if (start < evt.startTime || end > evt.endTime) {
+    return {
+      ok: false,
+      error: "Session must fall within the event start and end window.",
+    };
+  }
+
+  const [created] = await db
+    .insert(scheduleItems)
+    .values({
+      eventId: evt.id,
+      activity: parsed.data.activity,
+      owner: parsed.data.owner,
+      startTime: start,
+      endTime: end,
+      wasFixedByCritic: false,
+    })
+    .returning({
+      id: scheduleItems.id,
+      startTime: scheduleItems.startTime,
+      endTime: scheduleItems.endTime,
+      activity: scheduleItems.activity,
+      owner: scheduleItems.owner,
+      wasFixedByCritic: scheduleItems.wasFixedByCritic,
+    });
+
+  if (!created) {
+    return { ok: false, error: "Failed to add schedule session." };
+  }
+
+  safeRevalidateEvent(evt.id);
+  return {
+    ok: true,
+    item: {
+      id: created.id,
+      startTime: created.startTime.toISOString(),
+      endTime: created.endTime.toISOString(),
+      activity: created.activity,
+      owner: created.owner,
+      wasFixedByCritic: created.wasFixedByCritic,
+    },
+  };
+}
+
+export async function deleteScheduleItemAction(input: {
+  eventId: number;
+  scheduleItemId: number;
+}): Promise<{ ok: true; deletedId: number } | { ok: false; error: string }> {
+  const session = await requireSessionUser();
+  if (!Number.isInteger(input.eventId) || !Number.isInteger(input.scheduleItemId)) {
+    return { ok: false, error: "Invalid schedule item identifier." };
+  }
+
+  const db = getDb();
+  const [evt] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(and(eq(events.id, input.eventId), eq(events.userId, session.userId)))
+    .limit(1);
+
+  if (!evt) {
+    return { ok: false, error: "Event not found." };
+  }
+
+  const [deleted] = await db
+    .delete(scheduleItems)
+    .where(
+      and(
+        eq(scheduleItems.id, input.scheduleItemId),
+        eq(scheduleItems.eventId, evt.id),
+      ),
+    )
+    .returning({ id: scheduleItems.id });
+
+  if (!deleted) {
+    return { ok: false, error: "Schedule session not found." };
+  }
+
+  safeRevalidateEvent(evt.id);
+  return { ok: true, deletedId: deleted.id };
+}
+
+const AddBudgetItemSchema = z.object({
+  eventId: z.number().int().positive(),
+  category: z.string().trim().min(2).max(80),
+  itemName: z.string().trim().min(2).max(160),
+  plannedAmount: z.number().int().nonnegative().max(100_000_000),
+});
+
+export async function addBudgetItemAction(input: {
+  eventId: number;
+  category: string;
+  itemName: string;
+  plannedAmount: number;
+}): Promise<
+  | {
+      ok: true;
+      item: {
+        id: number;
+        category: string;
+        itemName: string;
+        plannedAmount: number;
+        actualSpent: number;
+        wasFixedByCritic: boolean;
+      };
+    }
+  | { ok: false; error: string }
+> {
+  const session = await requireSessionUser();
+  const parsed = AddBudgetItemSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid budget item.",
+    };
+  }
+
+  const db = getDb();
+  const [evt] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(and(eq(events.id, parsed.data.eventId), eq(events.userId, session.userId)))
+    .limit(1);
+
+  if (!evt) {
+    return { ok: false, error: "Event not found." };
+  }
+
+  const [created] = await db
+    .insert(budgetItems)
+    .values({
+      eventId: evt.id,
+      category: parsed.data.category,
+      itemName: parsed.data.itemName,
+      plannedAmount: parsed.data.plannedAmount,
+      actualSpent: 0,
+      wasFixedByCritic: false,
+    })
+    .returning({
+      id: budgetItems.id,
+      category: budgetItems.category,
+      itemName: budgetItems.itemName,
+      plannedAmount: budgetItems.plannedAmount,
+      actualSpent: budgetItems.actualSpent,
+      wasFixedByCritic: budgetItems.wasFixedByCritic,
+    });
+
+  if (!created) {
+    return { ok: false, error: "Failed to add budget item." };
+  }
+
+  safeRevalidateEvent(evt.id);
+  return { ok: true, item: created };
+}
+
+const AddChecklistItemSchema = z.object({
+  eventId: z.number().int().positive(),
+  task: z.string().trim().min(2).max(240),
+  timelineGroup: z.string().trim().min(2).max(80),
+});
+
+export async function addChecklistItemAction(input: {
+  eventId: number;
+  task: string;
+  timelineGroup: string;
+}): Promise<
+  | {
+      ok: true;
+      item: {
+        id: number;
+        task: string;
+        timelineGroup: string;
+        isCompleted: boolean;
+      };
+    }
+  | { ok: false; error: string }
+> {
+  const session = await requireSessionUser();
+  const parsed = AddChecklistItemSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid checklist task.",
+    };
+  }
+
+  const db = getDb();
+  const [evt] = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(and(eq(events.id, parsed.data.eventId), eq(events.userId, session.userId)))
+    .limit(1);
+
+  if (!evt) {
+    return { ok: false, error: "Event not found." };
+  }
+
+  const [created] = await db
+    .insert(checklistItems)
+    .values({
+      eventId: evt.id,
+      task: parsed.data.task,
+      timelineGroup: parsed.data.timelineGroup,
+      isCompleted: false,
+    })
+    .returning({
+      id: checklistItems.id,
+      task: checklistItems.task,
+      timelineGroup: checklistItems.timelineGroup,
+      isCompleted: checklistItems.isCompleted,
+    });
+
+  if (!created) {
+    return { ok: false, error: "Failed to add checklist task." };
+  }
+
+  safeRevalidateEvent(evt.id);
+  return { ok: true, item: created };
 }
