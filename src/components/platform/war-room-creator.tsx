@@ -6,13 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
-  CalendarClock,
   CheckCircle2,
-  ClipboardCheck,
   ExternalLink,
-  FileCheck2,
   Loader2,
-  ShieldCheck,
   Sparkles,
   Wrench,
 } from "lucide-react";
@@ -409,21 +405,6 @@ export function WarRoomCreator({
     "critic",
     "persisting",
   ];
-
-  const getStageIcon = (agent: SSEStageAgent) => {
-    switch (agent) {
-      case "mastermind":
-        return Sparkles;
-      case "workhorse":
-        return CalendarClock;
-      case "guardrails":
-        return ShieldCheck;
-      case "critic":
-        return ClipboardCheck;
-      case "persisting":
-        return FileCheck2;
-    }
-  };
 
   const hasStarted =
     isRunning ||
