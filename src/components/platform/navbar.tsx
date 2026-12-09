@@ -64,9 +64,36 @@ export function PlatformNavbar({ user }: PlatformNavbarProps) {
             aria-label="Organise home"
             className="flex items-center gap-2.5 text-ink transition-opacity duration-[var(--dur-micro)] hover:opacity-80"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-input)] border border-ink bg-accent text-xs font-bold text-ink">
-              o.
-            </span>
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <rect
+                x="2"
+                y="2"
+                width="28"
+                height="28"
+                rx="7"
+                fill="#F5B700"
+                stroke="#161615"
+                strokeWidth="2"
+              />
+              <rect x="8" y="9" width="11" height="3.2" rx="1.6" fill="#161615" />
+              <rect x="11" y="14.4" width="13" height="3.2" rx="1.6" fill="#161615" />
+              <rect x="8" y="19.8" width="9" height="3.2" rx="1.6" fill="#161615" />
+              <circle
+                cx="21.5"
+                cy="21.4"
+                r="2.1"
+                fill="#0F766E"
+                stroke="#161615"
+                strokeWidth="1.2"
+              />
+            </svg>
             <span className="font-display text-lg font-semibold tracking-tight text-ink">
               organise.
             </span>
