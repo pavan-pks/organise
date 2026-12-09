@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Organise — Three AI minds. Zero event chaos.",
+  title: "Organise — Event planning, budgets, and guest passes in one studio",
   description:
-    "AI-powered event planning studio with three specialized agents, deterministic guardrails, and white-label event microsites.",
+    "Turn an event brief into a conflict-free schedule, itemized INR budget, and branded guest pass microsite.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-white text-slate-950 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-dvh bg-paper text-ink font-body antialiased">
         {children}
       </body>
     </html>

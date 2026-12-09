@@ -1,34 +1,93 @@
 # ORGANISE (`organise.`)
 
-> **Three AI minds. Zero event chaos.**
+> **AI-orchestrated event operations studio with deterministic guardrails, concurrency-safe ticketing, and isolated white-label attendee microsites.**
 
-Organise is an AI-powered event operations studio built with Next.js App Router, Neon Serverless PostgreSQL, Drizzle ORM, and a **3-Agent War Room** backed by deterministic TypeScript guardrails and isolated white-label attendee microsites.
+Organise turns a natural-language event brief into a conflict-free schedule (snapped to clean 15-minute intervals), an itemized INR budget within a strict rupee cap, a countdown prep checklist, and an isolated public registration microsite with scannable QR passes.
 
----
-
-## Live Deployment
-
-- **Live Project URL**: `https://organise-demo.vercel.app` *(replace with your deployed Vercel production URL before submission)*
 - **Prompt & Orchestration Docs**: [`PROMPTS.md`](./PROMPTS.md)
+- **Test Suite**: `9` Vitest files, `70` passing tests (`npm test`)
 
 ---
 
-## Key Capabilities
+## Architecture Overview
 
-1. **3-Agent War Room (`POST /api/plan` SSE Stream)**
-   - **Mastermind (Groq — `qwen/qwen3.8-27b`)**: Analyzes the organizer prompt, venue capacity/amenities, existing venue bookings, and INR budget ceiling to produce budget category caps, recommended microsite modules, and risk hypotheses.
-   - **Workhorse (Gemini — `gemini-3.8-flash`)**: Generates the chronological schedule, itemized INR budget, countdown checklist, and attendee-facing dynamic microsite modules (`public_modules`).
-   - **Deterministic TS Guardrails + Devil's Advocate (Groq — `openai/gpt-oss-120b`)**: Pure TypeScript checks verify zero budget overruns (`sum(plannedAmount) <= totalBudget`), zero schedule overlaps or out-of-window timestamps, `seatLimit <= venue.capacity`, and zero venue date/time collisions. The Critic audits setup/cleanup buffers, catering/AV realism, and contingency reserves.
-   - **Bounded 2-Iteration Repair Loop**: Flagged items are patched by Workhorse in Iteration 2 (`wasFixedByCritic = true`), with `enforceDeterministicRepairs` as a final safety net.
-   - **Automatic 429 / Transient Cross-Provider Fallback**: `src/lib/llm.ts` automatically fails over between Groq and Gemini on rate limits (`429`), `502`/`503`/`404`, timeouts, or malformed JSON, and falls back cleanly to a local deterministic synthesizer if both keys are absent.
+```text
+  Organizer Brief (/dashboard)
+         │
+         ▼  POST /api/plan (SSE Stream)
+  ┌──────────────────────────────────────────────────────────────┐
+  │ 1. Mastermind (Groq · qwen/qwen3.8-27b)                      │
+  │    Analyzes brief, venue capacity, existing bookings & cap   │
+  └──────────────────────────┬───────────────────────────────────┘
+                             ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │ 2. Workhorse (Gemini · gemini-3.8-flash)                     │
+  │    Drafts 15-min aligned schedule, INR budget & microsite    │
+  └──────────────────────────┬───────────────────────────────────┘
+                             ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │ 3. Deterministic TS Guardrails + Devil's Advocate (120B)     │
+  │    • sum(plannedAmount) <= totalBudget                       │
+  │    • Zero schedule overlaps & strict [start, end] bounds     │
+  │    • seatLimit <= venue.capacity & zero venue collisions     │
+  │    • Bounded 2-iteration repair loop + safety-net repairs    │
+  └──────────────────────────┬───────────────────────────────────┘
+                             ▼
+             Atomic Save to Neon PostgreSQL (Drizzle)
+          ┌──────────────────┴──────────────────┐
+          ▼                                     ▼
+   Organizer Workspace                   White-Label Microsite
+   /events/[id]                          /e/[slug]
+   • Readiness & Checklist               • Zero Organise branding
+   • Vertical Schedule Timeline          • Zero budgets or audit logs
+   • Inline INR Spend Tracker            • Atomic FOR UPDATE RSVPs
+   • Guest Approval & QR Check-In        • Printable QRCodeSVG Passes
+```
 
-2. **Strictly Isolated White-Label Microsites (`/e/[slug]`)**
-   - Rendered inside `src/app/(public-event)/` with **zero** platform navigation, **zero** Organise branding, and **zero** exposure of budgets, checklists, or agent audit logs.
-   - `generateMetadata` outputs the event's own title and tagline so `"Organise"` never leaks into public browser tabs.
-   - Dynamically renders 8 domain-specific section types (`prize_pool`, `tracks`, `dress_code`, `menu`, `prerequisites`, `learning_outcomes`, `speaker_bio`, `highlights`), FAQ accordion, custom RSVP questions, live `tabular-nums` seat counter, and printable **`QRCodeSVG`** event passes (`ORG-XXXXXXXX`).
+---
 
-3. **Concurrency-Safe Atomic RSVP & Organizer Check-In**
-   - Public RSVPs (`src/actions/rsvp.ts`) and organizer guest approvals (`src/actions/events.ts`) use a 2-statement `neon-http` transaction (`SELECT ... FOR UPDATE` followed by a conditional `INSERT`/`UPDATE`) so PostgreSQL `READ COMMITTED` evaluates a fresh post-lock snapshot and strictly prevents overbooking under concurrent submissions.
+## Key Engineering Highlights for Evaluators
+
+1. **Multi-Agent Orchestration + Cross-Provider Failover ([`src/lib/agents.ts`](src/lib/agents.ts), [`src/lib/llm.ts`](src/lib/llm.ts))**
+   - **Mastermind** sets category budget caps, risk hypotheses, and relevant microsite modules.
+   - **Workhorse** generates the run-of-show (aligned to `:00`, `:15`, `:30`, `:45` boundaries), itemized INR budget, countdown checklist, and attendee-facing `publicModules`.
+   - **Devil's Advocate** audits setup/cleanup buffers, per-head catering realism, and contingency reserves.
+   - **Bounded 2-Iteration Repair Loop**: Flagged items are patched in Iteration 2 (`wasFixedByCritic = true`), backed by `enforceDeterministicRepairs` as a final mathematical guarantee.
+   - **Automatic Cross-Provider Fallback**: [`src/lib/llm.ts`](src/lib/llm.ts) fails over between Groq and Gemini on `429` rate limits, `502`/`503`/`404`, timeouts, or malformed JSON, and falls back to a deterministic synthesizer when API keys are absent.
+
+2. **Deterministic TypeScript Guardrails ([`src/lib/guardrails.ts`](src/lib/guardrails.ts))**
+   - Enforces `sum(plannedAmount) <= totalBudget` in integer INR.
+   - Enforces zero schedule overlaps, strict `[eventStart, eventEnd]` containment, `seatLimit <= venue.capacity`, and zero venue date/time collisions against existing reservations.
+   - Snaps packed/repaired schedule slots to 15-minute boundaries whenever the event window allows.
+
+3. **Concurrency-Safe Atomic RSVPs & Check-In ([`src/actions/rsvp.ts`](src/actions/rsvp.ts), [`src/actions/events.ts`](src/actions/events.ts))**
+   - Public RSVPs and organizer guest approvals use a 2-statement `neon-http` transaction (`SELECT ... FOR UPDATE` followed by conditional `INSERT`/`UPDATE`) so PostgreSQL `READ COMMITTED` evaluates a fresh post-lock snapshot and prevents overbooking under concurrent requests.
+   - Overflow registrations route cleanly to `WAITLISTED`; approved guests receive a unique `ORG-XXXXXXXX` pass rendered via `QRCodeSVG`.
+
+4. **Strict White-Label Microsite Isolation ([`src/app/(public-event)/e/[slug]/page.tsx`](src/app/(public-event)/e/[slug]/page.tsx))**
+   - Public attendee pages live in a separate route group `(public-event)` with zero platform navigation, zero Organise branding, and zero exposure of internal budgets, checklists, or audit logs (verified by [`tests/white-label.test.ts`](tests/white-label.test.ts)).
+   - `generateMetadata` outputs only the event's own title and tagline.
+
+5. **Clean SaaS Frontend & Workspace ([`src/app/(platform)/`](src/app/(platform)/))**
+   - **Landing Page (`/`)**: SaaS value proposition with 1-click **"Open sample workspace"** demo access and email auth (no internal model/database jargon exposed to end users).
+   - **Dashboard (`/dashboard`)**: Collapsible event planner with 3 sample templates, event cards, and a sticky monthly **Events Calendar** ([`src/components/platform/events-calendar.tsx`](src/components/platform/events-calendar.tsx)).
+   - **Event Workspace (`/events/[id]`)**: 4-tab studio featuring Plan Readiness & Checklist, a vertical **Schedule Timeline**, an inline **Budget** actual-spend tracker, and **Guests** approval + QR check-in.
+   - **Venues (`/venues`)**: CRUD manager for reusable spaces, capacities, and amenities.
+
+---
+
+## 5-Minute Evaluator Walkthrough
+
+1. Open `/` and click **"Open sample workspace"**.
+   - Idempotently seeds `demo@organise.app`, **3 venues** (`Main Innovation Auditorium`, `Skyline Rooftop Lounge`, `Lab 302 Workshop Studio`), and **1 starter event** (`AI Builders Summit 2026`).
+2. On `/dashboard`, click a template (**College AI Hackathon**, **50-Guest Birthday Party**, or **1-Day Web Workshop**) and click **"Generate event plan"** to watch the real-time SSE verification pipeline stream.
+3. Inspect the **Events Calendar** on the right side of `/dashboard` to browse scheduled events by date.
+4. Open an event workspace (`/events/[id]`) to review:
+   - **Overview & Readiness**: verification checks and interactive prep checklist.
+   - **Schedule**: chronological vertical timeline with `:00` / `:15` / `:30` / `:45` intervals.
+   - **Budget**: category breakdown and inline actual-spend tracking.
+   - **Guests**: approve/waitlist submissions and check in guests via ticket code.
+5. Click **"Open guest page"** (`/e/[slug]`) in a new/incognito tab, submit an RSVP, and generate a printable QR Event Pass.
 
 ---
 
@@ -37,24 +96,10 @@ Organise is an AI-powered event operations studio built with Next.js App Router,
 | Layer | Technology |
 | :--- | :--- |
 | **Framework** | Next.js 15 (App Router, Server Actions, SSE Route Handler), React 19, TypeScript |
-| **Styling & UI** | Tailwind CSS v4, `lucide-react`, `sonner`, `qrcode.react`, `tabular-nums` typography |
+| **Styling & UI** | Tailwind CSS v4, `Space Grotesk`, `DM Sans`, `JetBrains Mono`, `lucide-react`, `sonner`, `qrcode.react` |
 | **Database & ORM** | Neon Serverless PostgreSQL (`@neondatabase/serverless`), Drizzle ORM (`drizzle-orm`, `drizzle-kit`) |
-| **AI Providers** | Groq (`groq-sdk`) + Google Gemini (`@google/genai`) + Zod (`zod`) |
+| **AI & Validation** | Groq (`groq-sdk`), Google Gemini (`@google/genai`), Zod (`zod`) |
 | **Testing** | Vitest (`vitest`) |
-
----
-
-## Quick Start for Judges (1-Click Demo Flow)
-
-1. Open the landing page (`/`) and click **"Demo Organizer Login"**.
-   - Idempotently seeds `demo@organise.app`, **3 reusable venues** (`Main Innovation Auditorium`, `Skyline Rooftop Lounge`, `Lab 302 Workshop Studio`), and **1 starter event** (`AI Builders Summit 2026`).
-2. On `/dashboard`, click any of the **3 one-click Demo Presets**:
-   - **College AI Hackathon** (`₹75,000`, `120` seats, approval required)
-   - **50-Guest Birthday Party** (`₹45,000`, `50` seats, instant QR pass)
-   - **1-Day Web Workshop** (`₹30,000`, `45` seats, instant QR pass)
-3. Click **"Launch 3-Agent War Room"** to watch Mastermind, Workhorse, Deterministic Guardrails, and Devil's Advocate stream live via SSE.
-4. Inspect the **4-Tab Event Workspace** (`/events/[id]`): **Audit & Readiness**, **Schedule**, **Budget** (inline actual spend tracking), and **Guests** (approve/waitlist + QR ticket check-in).
-5. Open the **White-Label Public Microsite** (`/e/[slug]`) in a new or incognito window, submit an RSVP, and generate a scannable QR Event Pass.
 
 ---
 
@@ -68,13 +113,13 @@ npm install
 
 ### 2. Configure Environment Variables
 
-Copy `.env.example` to `.env.local` and fill in your credentials (never commit `.env.local`):
+Copy `.env.example` to `.env.local` (or `.env`) and fill in your credentials:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Required variables in `.env.local`:
+Required variables:
 
 ```env
 DATABASE_URL="postgresql://user:password@ep-example.us-east-2.aws.neon.tech/organise?sslmode=require"
@@ -108,12 +153,6 @@ Open `http://localhost:3000`.
 ```bash
 npm run typecheck   # TypeScript check (tsc --noEmit)
 npm run lint        # ESLint / Next.js lint check
-npm test            # Offline Vitest unit & integration suite
-npm run build       # Production Next.js build (works cleanly without live DB/LLM keys)
+npm test            # Vitest suite (9 files, 70 tests)
+npm run build       # Production Next.js build
 ```
-
----
-
-## Documented Prompts
-
-All system prompts (`MASTERMIND_SYSTEM_PROMPT`, `WORKHORSE_SYSTEM_PROMPT`, `CRITIC_SYSTEM_PROMPT`), JSON user payloads, schema contracts, normalization rules, and deterministic guardrail checks are documented in full in [`PROMPTS.md`](./PROMPTS.md).

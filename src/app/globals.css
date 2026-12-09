@@ -1,17 +1,132 @@
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: Minimal Warm Paper (Ink/Teal/Marigold) · redesign: full
+ * hero: Corridor · nav: slab · footer: ink band · imagery: the product · signature: quiet 1px rules with subtle offset hover
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, pared back heavy borders to crisp 1px hairlines */
+/* Hallmark · answered F4 · .btn-card is the secondary cotton control and .btn-ink is the single dark primary */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+.desk {
+  background-color: var(--color-paper);
+}
 
-  body {
-    background-color: #ffffff;
-    color: #09090b;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
+.stock {
+  background-color: var(--color-cotton);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-stock);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+  background-color: var(--color-cotton);
+  color: var(--color-ink);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+  cursor: pointer;
+}
+
+.btn-card:hover:not(:disabled) {
+  border-color: var(--color-ink);
+  background-color: var(--color-paper-2);
+}
+
+.btn-card:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-input);
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+  transition: opacity var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+  cursor: pointer;
+}
+
+.btn-ink:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-ink:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-ink:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.press-groove {
+  background-color: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-input);
+  padding: var(--space-2xs);
+}
+
+.coral-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-success);
+  border: 1px solid color-mix(in oklab, var(--color-success) 25%, transparent);
+  background-color: var(--color-band-mint);
+  border-radius: var(--radius-input);
+  padding: var(--space-3xs) var(--space-xs);
+  font-weight: 500;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 40px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-rule-2);
+  background-color: var(--color-cotton);
+  padding: 0 var(--space-sm);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+
+.field-input::placeholder {
+  color: var(--color-muted);
+}
+
+.field-input:focus {
+  border-color: var(--color-ink);
+  outline: 2px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+  outline-offset: 0;
+}
+
+.fig {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {

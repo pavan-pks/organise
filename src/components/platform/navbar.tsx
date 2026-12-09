@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import {
-  Building2,
-  LayoutDashboard,
-  LogOut,
-  Sparkles,
-} from "lucide-react";
+import { Building2, CalendarDays, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { logoutAction } from "@/actions/auth";
 
@@ -32,7 +27,7 @@ export function PlatformNavbar({ user }: PlatformNavbarProps) {
       try {
         const res = await logoutAction();
         if (res.ok) {
-          toast.success("Signed out cleanly.");
+          toast.success("Signed out");
           router.push(res.redirectTo);
           router.refresh();
         } else {
@@ -47,8 +42,8 @@ export function PlatformNavbar({ user }: PlatformNavbarProps) {
   const navItems = [
     {
       href: "/dashboard",
-      label: "Dashboard",
-      icon: LayoutDashboard,
+      label: "Events",
+      icon: CalendarDays,
       active:
         pathname === "/dashboard" || pathname.startsWith("/events/"),
     },
@@ -61,34 +56,37 @@ export function PlatformNavbar({ user }: PlatformNavbarProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule bg-paper/95 backdrop-blur-xs">
+      <div className="container flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
           <Link
             href={user ? "/dashboard" : "/"}
-            className="flex items-center gap-2.5 text-slate-950 transition-opacity hover:opacity-80"
+            aria-label="Organise home"
+            className="flex items-center gap-2.5 text-ink transition-opacity duration-[var(--dur-micro)] hover:opacity-80"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
-              <Sparkles className="h-4 w-4" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-input)] border border-ink bg-accent text-xs font-bold text-ink">
+              o.
             </span>
-            <span className="text-lg font-bold tracking-tight">organise.</span>
+            <span className="font-display text-lg font-semibold tracking-tight text-ink">
+              organise.
+            </span>
           </Link>
 
           {user ? (
-            <nav aria-label="Organizer Studio" className="flex items-center gap-1">
+            <nav aria-label="Workspace navigation" className="flex items-center gap-1.5">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    className={`inline-flex min-h-9 items-center gap-2 rounded-[var(--radius-input)] px-3 text-sm font-medium transition-colors duration-[var(--dur-micro)] ${
                       item.active
-                        ? "bg-blue-50 text-blue-700"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                        ? "border border-rule bg-cotton text-ink shadow-[var(--shadow-card)]"
+                        : "border border-transparent text-muted hover:bg-paper-2 hover:text-ink"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -100,31 +98,37 @@ export function PlatformNavbar({ user }: PlatformNavbarProps) {
         <div className="flex items-center gap-3">
           {user ? (
             <>
-              <div className="hidden items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 sm:flex">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">
+              <div className="hidden items-center gap-2.5 rounded-[var(--radius-input)] border border-rule bg-cotton px-3 py-1 sm:flex">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-paper-2 text-xs font-semibold text-ink">
                   {user.name.slice(0, 1).toUpperCase()}
                 </span>
                 <div className="leading-tight">
-                  <p className="text-xs font-semibold text-slate-900">
-                    {user.name}
-                  </p>
-                  <p className="text-[11px] text-slate-500">{user.email}</p>
+                  <p className="text-xs font-medium text-ink">{user.name}</p>
+                  <p className="text-xs text-muted">{user.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 disabled:opacity-50"
+                className="btn-card min-h-9 px-3 text-sm"
               >
-                <LogOut className="h-4 w-4" />
-                <span>{isPending ? "Signing out..." : "Sign Out"}</span>
+                <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span>{isPending ? "Signing out..." : "Sign out"}</span>
               </button>
             </>
           ) : (
-            <span className="hidden rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 sm:inline-flex">
-              3-Agent Event Operations Studio
-            </span>
+            <div className="flex items-center gap-5 text-sm font-medium text-muted">
+              <a href="#workflow" className="hidden hover:text-ink sm:inline">
+                How it works
+              </a>
+              <a href="#safeguards" className="hidden hover:text-ink sm:inline">
+                Safeguards
+              </a>
+              <a href="#auth-panel" className="btn-ink min-h-9 px-4 text-sm">
+                Start planning
+              </a>
+            </div>
           )}
         </div>
       </div>

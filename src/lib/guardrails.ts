@@ -460,14 +460,28 @@ export function enforceDeterministicRepairs(
       }
     }
 
+    const FIFTEEN_MIN_MS = 15 * 60 * 1000;
+    const snapQuarterHour = windowDurationMs >= entriesToPack.length * FIFTEEN_MIN_MS;
+
     let packCursor = windowStartMs;
     finalPositions = entriesToPack.map((entry, idx) => {
+      const remainingSlots = entriesToPack.length - idx - 1;
       const dur = allocatedDurations[idx];
       const newStart = packCursor;
-      const newEnd =
-        idx === entriesToPack.length - 1
-          ? windowEndMs
-          : Math.min(windowEndMs, newStart + dur);
+      let newEnd: number;
+
+      if (idx === entriesToPack.length - 1) {
+        newEnd = windowEndMs;
+      } else if (snapQuarterHour) {
+        const minEnd = newStart + FIFTEEN_MIN_MS;
+        const maxEnd = windowEndMs - remainingSlots * FIFTEEN_MIN_MS;
+        const idealEnd = newStart + dur;
+        const snappedEnd = Math.round(idealEnd / FIFTEEN_MIN_MS) * FIFTEEN_MIN_MS;
+        newEnd = Math.min(maxEnd, Math.max(minEnd, snappedEnd));
+      } else {
+        newEnd = Math.min(windowEndMs, newStart + dur);
+      }
+
       packCursor = newEnd;
       return { entry, newStart, newEnd };
     });

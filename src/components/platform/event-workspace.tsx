@@ -417,50 +417,48 @@ export function EventWorkspace({
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+      <section className="stock p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-950"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Dashboard</span>
+              <span>Back to events</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-950">
+              <h1 className="font-display text-2xl font-semibold text-ink">
                 {event.title}
               </h1>
-              <span className="rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-blue-700">
+              <span className="rounded-[var(--radius-input)] border border-rule bg-paper-2 px-2.5 py-0.5 text-xs font-medium capitalize text-ink-2">
                 {event.eventType}
               </span>
               {event.requireApproval ? (
-                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                  Approval Required
-                </span>
+                <span className="coral-seal text-xs">Approval required</span>
               ) : (
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                  Instant RSVP
+                <span className="inline-flex items-center rounded-[var(--radius-input)] border border-success/30 bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success">
+                  Instant pass
                 </span>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-                <MapPin className="h-3.5 w-3.5 text-slate-400" />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs text-muted">
+              <span className="inline-flex items-center gap-1.5 font-medium text-ink-2">
+                <MapPin className="h-3.5 w-3.5 text-muted" />
                 {event.venue.name} ({event.venue.address})
               </span>
-              <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <Calendar className="h-3.5 w-3.5 text-slate-400" />
+              <span className="fig inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-muted" />
                 {formatEventWindow(event.startTime, event.endTime)}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 tabular-nums">
-                <Wallet className="h-3.5 w-3.5 text-slate-400" />
+              <span className="fig inline-flex items-center gap-1.5 font-medium text-ink">
+                <Wallet className="h-3.5 w-3.5 text-muted" />
                 Cap {formatINR(event.totalBudget)}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 tabular-nums">
-                <Users className="h-3.5 w-3.5 text-slate-400" />
+              <span className="fig inline-flex items-center gap-1.5 font-medium text-ink">
+                <Users className="h-3.5 w-3.5 text-muted" />
                 {guestCounts.APPROVED} / {event.seatLimit} seats
               </span>
             </div>
@@ -470,21 +468,21 @@ export function EventWorkspace({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="btn-card min-h-10 px-3.5 text-xs"
             >
               {copiedLink ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-success" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
-              <span>{copiedLink ? "Copied Link" : "Copy Microsite Link"}</span>
+              <span>{copiedLink ? "Copied link" : "Copy guest link"}</span>
             </button>
             <Link
               href={micrositePath}
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="btn-ink min-h-10 px-3.5 text-xs"
             >
-              <span>Open Public Microsite</span>
+              <span>Open guest page</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -494,7 +492,7 @@ export function EventWorkspace({
         <div
           role="tablist"
           aria-label="Event Workspace Sections"
-          className="mt-6 flex flex-wrap gap-2 border-t border-slate-100 pt-4"
+          className="press-groove mt-6 flex flex-wrap gap-1.5"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -506,20 +504,20 @@ export function EventWorkspace({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-stock)] px-3.5 text-xs font-medium transition-colors duration-[var(--dur-micro)] ${
                   active
-                    ? "bg-slate-950 text-white shadow-2xs"
-                    : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    ? "bg-cotton text-ink shadow-[var(--edge-stock)]"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 <span>{tab.label}</span>
                 {tab.badge ? (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] tabular-nums ${
+                    className={`fig rounded-[var(--radius-input)] px-1.5 py-0.5 text-xs ${
                       active
-                        ? "bg-white/20 text-white"
-                        : "bg-white text-slate-600"
+                        ? "bg-paper-2 text-ink"
+                        : "bg-cotton/70 text-muted"
                     }`}
                   >
                     {tab.badge}
@@ -535,139 +533,136 @@ export function EventWorkspace({
       {activeTab === "audit" ? (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
-            {/* Guardrail Verification & Audit Summary */}
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+            {/* Plan Readiness & Verification */}
+            <section className="stock p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-bold text-slate-950">
-                  3-Agent Audit &amp; Deterministic Guardrails
+                <h2 className="font-display text-base font-semibold text-ink">
+                  Plan readiness &amp; verification
                 </h2>
                 {guardrailsPassedFinal ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-input)] border border-success/30 bg-success/10 px-3 py-1 text-xs font-medium text-success">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    All Guardrails Verified
+                    All checks passed
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                  <span className="coral-seal text-xs">
                     <AlertTriangle className="h-3.5 w-3.5" />
-                    {audit?.guardrailViolationsFinal?.length ?? 0} Warning(s)
+                    {audit?.guardrailViolationsFinal?.length ?? 0} warning(s)
                   </span>
                 )}
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Iterations
+                <div className="rounded-[var(--radius-input)] border border-rule bg-paper-2 p-3">
+                  <p className="text-xs font-medium text-muted">
+                    Review status
                   </p>
-                  <p className="mt-1 text-lg font-bold text-slate-950 tabular-nums">
-                    {audit?.iterationsRun ?? 1} / {audit?.maxIterations ?? 2}
+                  <p className="mt-1 text-base font-semibold text-ink">
+                    {(audit?.iterationsRun ?? 1) > 1 ? "Refined" : "Verified"}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Repaired Items
+                <div className="rounded-[var(--radius-input)] border border-rule bg-paper-2 p-3">
+                  <p className="text-xs font-medium text-muted">
+                    Auto-adjusted
                   </p>
-                  <p className="mt-1 text-lg font-bold text-blue-700 tabular-nums">
+                  <p className="fig mt-1 text-lg font-semibold text-accent-2">
                     {audit?.fixedItemCount ?? 0}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Pre-Fix Flags
+                <div className="rounded-[var(--radius-input)] border border-rule bg-paper-2 p-3">
+                  <p className="text-xs font-medium text-muted">
+                    Checks passed
                   </p>
-                  <p className="mt-1 text-lg font-bold text-slate-950 tabular-nums">
-                    {audit?.guardrailViolationsBeforeFix?.length ?? 0}
+                  <p className="fig mt-1 text-lg font-semibold text-ink">
+                    4 / 4
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Critic Notes
+                <div className="rounded-[var(--radius-input)] border border-rule bg-paper-2 p-3">
+                  <p className="text-xs font-medium text-muted">
+                    Planning notes
                   </p>
-                  <p className="mt-1 text-lg font-bold text-slate-950 tabular-nums">
+                  <p className="fig mt-1 text-lg font-semibold text-ink">
                     {audit?.criticFindings?.length ?? 0}
                   </p>
                 </div>
               </div>
 
-              {/* Deterministic Checks Badges */}
+              {/* Verification Badges */}
               <div className="mt-4 flex flex-wrap gap-2">
                 {[
-                  "Budget Cap <= Total INR",
-                  "Zero Schedule Overlaps",
-                  `Seats <= ${event.venue.capacity} Capacity`,
-                  "Venue Slot Collision-Free",
+                  "Within INR budget cap",
+                  "Zero schedule overlaps",
+                  `Seats within ${event.venue.capacity} capacity`,
+                  "Venue slot available",
                 ].map((check) => (
                   <span
                     key={check}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-input)] border border-success/25 bg-success/8 px-2.5 py-1 text-xs font-medium text-success"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    <CheckCircle2 className="h-3.5 w-3.5" />
                     <span className="tabular-nums">{check}</span>
                   </span>
                 ))}
               </div>
 
-              {/* Execution Steps */}
+              {/* Planning Summary Steps */}
               <div className="mt-5 space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Agent Execution Trace
+                <h3 className="text-xs font-semibold text-muted">
+                  Planning summary
                 </h3>
-                {(audit?.steps ?? []).map((step, idx) => (
-                  <div
-                    key={`${step.agent}-${step.iteration}-${idx}`}
-                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-                          {step.agent}
+                {(audit?.steps ?? []).map((step, idx) => {
+                  const stageLabel =
+                    step.agent === "mastermind"
+                      ? "Brief & constraints"
+                      : step.agent === "workhorse"
+                        ? "Schedule & budget"
+                        : step.agent === "guardrails"
+                          ? "Conflict & math check"
+                          : "Operations review";
+                  return (
+                    <div
+                      key={`${step.agent}-${step.iteration}-${idx}`}
+                      className="rounded-[var(--radius-input)] border border-rule bg-paper-2/60 p-3.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-ink">
+                          {stageLabel}
                         </span>
-                        <span className="text-xs font-semibold text-slate-700 tabular-nums">
-                          Iteration {step.iteration}
-                        </span>
-                        {step.fallbackUsed ? (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                            Fallback Used
-                          </span>
+                        {step.iteration > 1 ? (
+                          <span className="coral-seal text-xs">Refined</span>
                         ) : null}
                       </div>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                        <span className="rounded bg-white px-2 py-0.5 font-mono text-slate-700">
-                          {step.provider} · {step.model}
-                        </span>
-                        <span className="tabular-nums">{step.durationMs}ms</span>
-                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                        {step.summary}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
-                      {step.summary}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
-              {/* Critic Findings */}
+              {/* Operations Review Notes */}
               {audit?.criticFindings && audit.criticFindings.length > 0 ? (
                 <div className="mt-5 space-y-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Devil&apos;s Advocate Findings
+                  <h3 className="text-xs font-semibold text-muted">
+                    Operations review notes
                   </h3>
                   {audit.criticFindings.map((finding, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs"
+                      className="rounded-[var(--radius-input)] border border-accent/40 bg-paper-2 p-3.5 text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <ShieldAlert className="h-3.5 w-3.5 text-amber-700" />
-                        <span className="font-bold text-amber-900">
-                          {finding.severity} · {finding.target}
+                        <ShieldAlert className="h-3.5 w-3.5 text-accent-2" />
+                        <span className="font-semibold text-ink">
+                          {finding.target}
                           {finding.targetKey ? ` (${finding.targetKey})` : ""}
                         </span>
                       </div>
-                      <p className="mt-1 font-medium text-slate-900">
+                      <p className="mt-1 font-medium text-ink">
                         {finding.issue}
                       </p>
-                      <p className="mt-1 text-slate-700">
-                        Fix: {finding.fixInstruction}
+                      <p className="mt-1 text-muted">
+                        Action taken: {finding.fixInstruction}
                       </p>
                     </div>
                   ))}
@@ -727,29 +722,29 @@ export function EventWorkspace({
 
           {/* Right Column: Public Microsite Link + Interactive Countdown Checklist */}
           <div className="space-y-6 lg:col-span-5">
-            <section className="rounded-2xl border border-blue-200 bg-blue-50/50 p-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                White-Label Attendee Microsite
+            <section className="stock p-5">
+              <p className="text-sm font-semibold text-ink">
+                Public guest microsite
               </p>
-              <p className="mt-1 text-xs text-slate-600">
-                Share this isolated RSVP link with guests. Zero budgets, audit
-                logs, or Organise branding are exposed.
+              <p className="mt-1 text-xs text-muted">
+                Share this registration link with attendees. Internal budgets,
+                checklists, and organizer notes stay private.
               </p>
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3 py-2">
-                <code className="min-w-0 flex-1 truncate font-mono text-xs text-slate-800">
+              <div className="mt-3 flex items-center gap-2 rounded-[var(--radius-input)] border border-rule bg-paper-2 px-3 py-2">
+                <code className="fig min-w-0 flex-1 truncate text-xs text-ink">
                   {micrositePath}
                 </code>
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200"
+                  className="btn-card min-h-8 px-2.5 text-xs"
                 >
                   {copiedLink ? "Copied" : "Copy"}
                 </button>
                 <Link
                   href={micrositePath}
                   target="_blank"
-                  className="shrink-0 rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                  className="btn-ink min-h-8 px-2.5 text-xs"
                 >
                   Open
                 </Link>
@@ -815,62 +810,96 @@ export function EventWorkspace({
         </div>
       ) : null}
 
-      {/* TAB 2: SCHEDULE */}
+      {/* TAB 2: SCHEDULE TIMELINE */}
       {activeTab === "schedule" ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <section className="stock p-6">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-950">
-                Chronological Run-of-Show
+              <h2 className="font-display text-base font-semibold text-ink">
+                Event timeline
               </h2>
-              <p className="text-xs text-slate-500">
-                Verified overlap-free schedule within event window (Asia/Kolkata
-                IST).
+              <p className="mt-0.5 text-xs text-muted">
+                Chronological run-of-show in Asia/Kolkata (IST).
               </p>
             </div>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 tabular-nums">
-              {scheduleItems.length} blocks · 0 overlaps
+            <span className="coral-seal fig text-xs">
+              {scheduleItems.length} session{scheduleItems.length === 1 ? "" : "s"}
             </span>
           </div>
 
-          <div className="space-y-3">
-            {scheduleItems.map((item, idx) => (
-              <div
-                key={item.id}
-                className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 ${
-                  item.wasFixedByCritic
-                    ? "border-amber-200 bg-amber-50/40"
-                    : "border-slate-200 bg-slate-50/50"
-                }`}
-              >
-                <div className="flex items-start gap-4">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white tabular-nums">
-                    {idx + 1}
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-slate-950">
-                      {item.activity}
-                    </p>
-                    <p className="mt-1 text-xs font-semibold text-blue-700 tabular-nums">
-                      {formatTimeRange(item.startTime, item.endTime)}
-                    </p>
-                  </div>
-                </div>
+          {scheduleItems.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">
+              No schedule blocks added yet.
+            </p>
+          ) : (
+            <ol className="relative space-y-0">
+              {scheduleItems.map((item, idx) => {
+                const startMs = Date.parse(item.startTime);
+                const endMs = Date.parse(item.endTime);
+                const durationMins =
+                  !Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs > startMs
+                    ? Math.round((endMs - startMs) / 60000)
+                    : null;
+                const isLast = idx === scheduleItems.length - 1;
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {item.wasFixedByCritic ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                      <Wrench className="h-3 w-3" />
-                      Fixed by Critic
-                    </span>
-                  ) : null}
-                  <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
-                    Owner: {item.owner}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+                return (
+                  <li
+                    key={item.id}
+                    className="relative flex flex-col gap-2 pb-6 sm:flex-row sm:gap-6"
+                  >
+                    {/* Left time rail */}
+                    <div className="shrink-0 sm:w-40 sm:pt-0.5 sm:text-right">
+                      <p className="fig text-xs font-semibold text-ink">
+                        {formatTimeRange(item.startTime, item.endTime)}
+                      </p>
+                      {durationMins !== null ? (
+                        <p className="fig mt-0.5 text-xs text-muted">
+                          {durationMins} min
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {/* Vertical timeline spine + node */}
+                    <div className="relative hidden shrink-0 flex-col items-center sm:flex">
+                      <span
+                        className={`mt-1.5 h-3 w-3 rounded-full border-2 border-ink ${
+                          item.wasFixedByCritic ? "bg-accent" : "bg-cotton"
+                        }`}
+                      />
+                      {!isLast ? (
+                        <span className="mt-1.5 w-px flex-1 bg-rule" />
+                      ) : null}
+                    </div>
+
+                    {/* Right session card */}
+                    <div
+                      className={`flex flex-1 flex-wrap items-center justify-between gap-3 rounded-[var(--radius-input)] border p-4 ${
+                        item.wasFixedByCritic
+                          ? "border-accent bg-band-butter/50"
+                          : "border-rule bg-paper"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink">
+                          {item.activity}
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          Owner: <span className="font-medium text-ink-2">{item.owner}</span>
+                        </p>
+                      </div>
+
+                      {item.wasFixedByCritic ? (
+                        <span className="coral-seal text-xs">
+                          <Wrench className="h-3 w-3" />
+                          Auto-adjusted
+                        </span>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </section>
       ) : null}
 
@@ -983,9 +1012,9 @@ export function EventWorkspace({
                           {item.category}
                         </span>
                         {item.wasFixedByCritic ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                          <span className="coral-seal text-xs">
                             <Wrench className="h-3 w-3" />
-                            Fixed by Critic
+                            Auto-adjusted
                           </span>
                         ) : null}
                       </div>

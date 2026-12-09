@@ -18,7 +18,7 @@ export default async function PlatformLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-950">
+    <div className="flex min-h-dvh flex-col bg-paper text-ink">
       <PlatformNavbar
         user={
           user
@@ -30,7 +30,7 @@ export default async function PlatformLayout({
             : null
         }
       />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <Toaster richColors position="top-right" />
     </div>
   );

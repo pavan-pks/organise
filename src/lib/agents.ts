@@ -54,7 +54,7 @@ Return strict JSON matching the MastermindOutput schema:
 export const WORKHORSE_SYSTEM_PROMPT = `You are Workhorse, the Precision Event Operations Planner for Organise.
 Convert Mastermind's strategy (and any revision findings on Iteration 2) into an executable plan in strict JSON matching WorkhorseOutputSchema.
 Hard rules:
-1. Every scheduleItems[].startTime and endTime MUST be a valid ISO 8601 datetime with timezone offset (e.g., "2026-12-15T09:00:00Z" or "+05:30") strictly within [eventStart, eventEnd], with startTime < endTime and ZERO overlapping intervals. Include setup and cleanup/teardown buffers.
+1. Every scheduleItems[].startTime and endTime MUST be a valid ISO 8601 datetime with timezone offset (e.g., "2026-12-15T09:00:00Z" or "+05:30") strictly within [eventStart, eventEnd], with startTime < endTime and ZERO overlapping intervals. Align all session start and end times to clean 15-minute boundaries (:00, :15, :30, :45) whenever possible, and include setup and cleanup/teardown buffers.
 2. Every budgetItems[].plannedAmount MUST be a non-negative integer in INR, and sum(plannedAmount) MUST be <= totalBudget. Include a contingency reserve when totalBudget > 0.
 3. On revision iterations, fix all flagged guardrail violations and critic findings, and set wasFixedByCritic: true on every modified or newly added schedule/budget item.
 4. Populate publicModules with attendee-facing content only (never include internal budget figures).`;
@@ -210,19 +210,30 @@ function buildScheduleFromSlices(
       : slices;
 
   const ratioSum = activeSlices.reduce((s, x) => s + x.ratio, 0) || 1;
+  const FIFTEEN_MIN_MS = 15 * 60 * 1000;
+  const snapQuarterHour = windowMs >= activeSlices.length * FIFTEEN_MIN_MS;
 
   let cursor = startMs;
   return activeSlices.map((slice, idx) => {
     const remainingSlots = activeSlices.length - idx - 1;
-    const maxAllowedEnd = endMs - remainingSlots;
-    const rawDuration = Math.max(
-      1,
-      Math.floor((windowMs * slice.ratio) / ratioSum),
-    );
-    const slotEnd =
-      idx === activeSlices.length - 1
-        ? endMs
-        : Math.min(maxAllowedEnd, Math.max(cursor + 1, cursor + rawDuration));
+    let slotEnd: number;
+
+    if (idx === activeSlices.length - 1) {
+      slotEnd = endMs;
+    } else if (snapQuarterHour) {
+      const minEnd = cursor + FIFTEEN_MIN_MS;
+      const maxEnd = endMs - remainingSlots * FIFTEEN_MIN_MS;
+      const idealEnd = cursor + (windowMs * slice.ratio) / ratioSum;
+      const snappedEnd = Math.round(idealEnd / FIFTEEN_MIN_MS) * FIFTEEN_MIN_MS;
+      slotEnd = Math.min(maxEnd, Math.max(minEnd, snappedEnd));
+    } else {
+      const maxAllowedEnd = endMs - remainingSlots;
+      const rawDuration = Math.max(
+        1,
+        Math.floor((windowMs * slice.ratio) / ratioSum),
+      );
+      slotEnd = Math.min(maxAllowedEnd, Math.max(cursor + 1, cursor + rawDuration));
+    }
 
     const item = {
       key: slice.key,

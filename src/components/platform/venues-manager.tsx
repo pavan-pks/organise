@@ -164,32 +164,30 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-950">
-            Reusable Venues Manager
+          <h1 className="font-display text-2xl font-semibold text-ink">
+            Venues
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Configure venue capacities and amenities. Deterministic guardrails
-            use these capacities and booking windows to block overbooking and
-            date collisions.
+          <p className="mt-1 text-sm text-muted">
+            Manage event spaces, guest capacities, and amenities. Organise
+            automatically prevents double-bookings and capacity overruns.
           </p>
         </div>
-        <span className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 tabular-nums">
-          {initialVenues.length} venue{initialVenues.length === 1 ? "" : "s"}{" "}
-          configured
+        <span className="fig rounded-[var(--radius-input)] border border-rule bg-cotton px-3.5 py-1.5 text-xs font-medium text-ink-2">
+          {initialVenues.length} venue{initialVenues.length === 1 ? "" : "s"}
         </span>
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-12">
         {/* Create Venue Form */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs lg:col-span-4">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <section className="stock p-6 lg:col-span-4">
+          <div className="mb-4 flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-input)] bg-paper-2 text-ink">
               <Plus className="h-4 w-4" />
             </span>
-            <h2 className="text-base font-bold text-slate-950">
-              Add New Venue
+            <h2 className="font-display text-base font-semibold text-ink">
+              Add a venue
             </h2>
           </div>
 
@@ -197,9 +195,9 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
             <div>
               <label
                 htmlFor="venue-name"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-ink"
               >
-                Venue Name
+                Venue name
               </label>
               <input
                 id="venue-name"
@@ -211,16 +209,16 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                 disabled={isPending}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Main Innovation Auditorium"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-950 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="field-input"
               />
             </div>
 
             <div>
               <label
                 htmlFor="venue-address"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-ink"
               >
-                Address / Campus Wing
+                Address or wing
               </label>
               <input
                 id="venue-address"
@@ -232,16 +230,16 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                 disabled={isPending}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Block A, Tech Park Campus, Bengaluru"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-950 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="field-input"
               />
             </div>
 
             <div>
               <label
                 htmlFor="venue-capacity"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-ink"
               >
-                Max Seat Capacity
+                Max seat capacity
               </label>
               <input
                 id="venue-capacity"
@@ -252,17 +250,17 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                 value={capacity}
                 disabled={isPending}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-950 tabular-nums focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="field-input fig"
               />
             </div>
 
             <div>
               <label
                 htmlFor="venue-amenities"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-ink"
               >
                 Amenities{" "}
-                <span className="font-normal text-slate-400">
+                <span className="font-normal text-muted">
                   (comma-separated)
                 </span>
               </label>
@@ -273,14 +271,14 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                 disabled={isPending}
                 onChange={(e) => setAmenitiesText(e.target.value)}
                 placeholder="4K Projector, Fiber Wi-Fi, Wireless Mics"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-950 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                className="field-input"
               />
             </div>
 
             {createError ? (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+                className="rounded-[var(--radius-input)] border border-error/30 bg-error/8 px-3 py-2 text-xs font-medium text-error"
               >
                 {createError}
               </div>
@@ -289,17 +287,17 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
             <button
               type="submit"
               disabled={isPending}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-60"
+              className="btn-ink w-full text-sm"
             >
               {isPending && !editingVenue && deletingId === null ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Saving Venue...</span>
+                  <span>Saving venue...</span>
                 </>
               ) : (
                 <>
                   <Plus className="h-4 w-4" />
-                  <span>Create Venue</span>
+                  <span>Create venue</span>
                 </>
               )}
             </button>
@@ -309,15 +307,15 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
         {/* Venues List & Edit Panel */}
         <section className="space-y-4 lg:col-span-8">
           {editingVenue ? (
-            <div className="rounded-2xl border-2 border-blue-200 bg-blue-50/40 p-5">
+            <div className="stock border border-ink/30 p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-950">
-                  Edit Venue: {editingVenue.name}
+                <h2 className="font-display text-base font-semibold text-ink">
+                  Edit venue: {editingVenue.name}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditingVenue(null)}
-                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                  className="rounded-[var(--radius-input)] p-1.5 text-muted hover:bg-paper-2 hover:text-ink"
                   aria-label="Cancel editing"
                 >
                   <X className="h-4 w-4" />
@@ -327,7 +325,7 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                 <div>
                   <label
                     htmlFor="edit-venue-name"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-ink"
                   >
                     Name
                   </label>
@@ -339,13 +337,13 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                     maxLength={120}
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus:border-blue-600 focus:outline-none"
+                    className="field-input"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="edit-venue-capacity"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-ink"
                   >
                     Capacity
                   </label>
@@ -357,13 +355,13 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                     max={100000}
                     value={editCapacity}
                     onChange={(e) => setEditCapacity(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 tabular-nums focus:border-blue-600 focus:outline-none"
+                    className="field-input fig"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="edit-venue-address"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-ink"
                   >
                     Address
                   </label>
@@ -375,13 +373,13 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                     maxLength={240}
                     value={editAddress}
                     onChange={(e) => setEditAddress(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus:border-blue-600 focus:outline-none"
+                    className="field-input"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="edit-venue-amenities"
-                    className="mb-1 block text-xs font-semibold text-slate-700"
+                    className="mb-1 block text-xs font-medium text-ink"
                   >
                     Amenities (comma-separated)
                   </label>
@@ -390,14 +388,14 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                     type="text"
                     value={editAmenitiesText}
                     onChange={(e) => setEditAmenitiesText(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus:border-blue-600 focus:outline-none"
+                    className="field-input"
                   />
                 </div>
 
                 {editError ? (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 sm:col-span-2"
+                    className="rounded-[var(--radius-input)] border border-error/30 bg-error/8 px-3 py-2 text-xs font-medium text-error sm:col-span-2"
                   >
                     {editError}
                   </div>
@@ -407,19 +405,19 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                   <button
                     type="button"
                     onClick={() => setEditingVenue(null)}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="btn-card min-h-9 px-3.5 text-xs"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                    className="btn-ink min-h-9 px-4 text-xs"
                   >
                     {isPending ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : null}
-                    <span>Save Changes</span>
+                    <span>Save changes</span>
                   </button>
                 </div>
               </form>
@@ -427,12 +425,12 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
           ) : null}
 
           {initialVenues.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <Building2 className="mx-auto h-8 w-8 text-slate-300" />
-              <p className="mt-2 text-sm font-semibold text-slate-900">
+            <div className="stock p-10 text-center">
+              <Building2 className="mx-auto h-8 w-8 text-muted" />
+              <p className="mt-2 text-sm font-semibold text-ink">
                 No venues yet
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Add your first room, auditorium, or studio on the left.
               </p>
             </div>
@@ -443,21 +441,21 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                 return (
                   <article
                     key={venue.id}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                    className="stock flex flex-col justify-between p-5"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-base font-bold text-slate-950">
+                        <h3 className="font-display text-base font-semibold text-ink">
                           {venue.name}
                         </h3>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800 tabular-nums">
-                          <Users className="h-3 w-3 text-slate-500" />
+                        <span className="fig inline-flex shrink-0 items-center gap-1 rounded-[var(--radius-input)] border border-rule bg-paper-2 px-2.5 py-0.5 text-xs font-medium text-ink">
+                          <Users className="h-3 w-3 text-muted" />
                           {venue.capacity}
                         </span>
                       </div>
 
-                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-slate-600">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                         <span>{venue.address}</span>
                       </p>
 
@@ -466,22 +464,22 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                           {venue.amenities.map((amenity, idx) => (
                             <span
                               key={`${venue.id}-am-${idx}`}
-                              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                              className="rounded-[var(--radius-input)] border border-rule bg-paper-2 px-2 py-0.5 text-xs text-ink-2"
                             >
                               {amenity}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <p className="mt-3 text-[11px] italic text-slate-400">
+                        <p className="mt-3 text-xs text-muted">
                           No amenities listed
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 tabular-nums">
-                        <CalendarDays className="h-3.5 w-3.5 text-slate-400" />
+                    <div className="mt-5 flex items-center justify-between border-t border-rule pt-3.5">
+                      <span className="fig inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+                        <CalendarDays className="h-3.5 w-3.5" />
                         {venue.eventCount} event
                         {venue.eventCount === 1 ? "" : "s"}
                       </span>
@@ -491,7 +489,7 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                           type="button"
                           onClick={() => openEdit(venue)}
                           disabled={isPending}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          className="btn-card min-h-9 px-2.5 text-xs"
                         >
                           <Pencil className="h-3 w-3" />
                           <span>Edit</span>
@@ -505,7 +503,7 @@ export function VenuesManager({ initialVenues }: VenuesManagerProps) {
                               ? "Venues with scheduled events cannot be deleted"
                               : "Delete venue"
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-input)] border border-error/30 bg-cotton px-2.5 text-xs font-medium text-error transition-colors duration-[var(--dur-micro)] hover:bg-error/8 disabled:opacity-50"
                         >
                           {isDeleting ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
