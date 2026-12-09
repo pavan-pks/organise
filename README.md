@@ -78,9 +78,9 @@ Generic AI planners generate static bullet lists that break the moment you try t
 
 ---
 
-## Evaluator Highlights
+## Engineering & Architecture
 
-| Evaluation Dimension | Implementation & Proof | Source |
+| Capability | Implementation | Source |
 | :--- | :--- | :--- |
 | **Hybrid Multi-Agent Loop** | Bounded 2-iteration loop (`Mastermind` → `Workhorse` → `Guardrails + Devil's Advocate`) streaming live SSE progress with structured Zod validation at every hop. | [`src/lib/agents.ts`](./src/lib/agents.ts), [`PROMPTS.md`](./PROMPTS.md) |
 | **Cross-Provider Failover** | Automatic failover (`Groq ↔ Gemini`) on `429`, `502`/`503`/`404`, timeouts (`AbortSignal.timeout`), or malformed JSON/Zod errors, failing fast on non-retryable bugs, with an offline deterministic synthesizer fallback. | [`src/lib/llm.ts`](./src/lib/llm.ts) |
@@ -92,9 +92,9 @@ Generic AI planners generate static bullet lists that break the moment you try t
 
 ---
 
-## 5-Minute Judge & Evaluator Walkthrough
+## Quick Start & Product Flow
 
-1. **1-Click Sample Workspace (`/`)**
+1. **Sample Workspace (`/`)**
    - Click **"Open sample workspace"** on the landing page.
    - Idempotently seeds `demo@organise.app`, **3 reusable venues** (`Main Innovation Auditorium`, `Skyline Rooftop Lounge`, `Lab 302 Workshop Studio`), and a starter event (`AI Builders Summit 2026`).
 2. **Generate a New Event (`/dashboard`)**
