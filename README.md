@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/brand/cadence-final.svg" alt="Organise Cadence Logo" width="72" height="72" />
+  <img src="public/brand/icon-192.png" alt="Organise Cadence Logo" width="72" height="72" />
   <h1>organise.</h1>
   <p><strong>AI-orchestrated event operations studio backed by deterministic TypeScript guardrails, concurrency-safe PostgreSQL ticketing, and white-label attendee microsites.</strong></p>
 
