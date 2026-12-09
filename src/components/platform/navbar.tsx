@@ -67,32 +67,20 @@ export function PlatformNavbar({ user }: PlatformNavbarProps) {
             <svg
               width="28"
               height="28"
-              viewBox="0 0 32 32"
+              viewBox="0 0 256 256"
               fill="none"
               aria-hidden="true"
               className="shrink-0"
             >
-              <rect
-                x="2"
-                y="2"
-                width="28"
-                height="28"
-                rx="7"
-                fill="#F5B700"
-                stroke="#161615"
-                strokeWidth="2"
+              <path
+                fill="#161615"
+                fillRule="evenodd"
+                d="M68 24H188A44 44 0 0 1 232 68V188A44 44 0 0 1 188 232H68A44 44 0 0 1 24 188V68A44 44 0 0 1 68 24ZM72 46A26 26 0 0 0 46 72V184A26 26 0 0 0 72 210H184A26 26 0 0 0 210 184V72A26 26 0 0 0 184 46H72Z"
               />
-              <rect x="8" y="9" width="11" height="3.2" rx="1.6" fill="#161615" />
-              <rect x="11" y="14.4" width="13" height="3.2" rx="1.6" fill="#161615" />
-              <rect x="8" y="19.8" width="9" height="3.2" rx="1.6" fill="#161615" />
-              <circle
-                cx="21.5"
-                cy="21.4"
-                r="2.1"
-                fill="#0F766E"
-                stroke="#161615"
-                strokeWidth="1.2"
-              />
+              <rect x="70" y="74" width="82" height="24" rx="12" fill="#161615" />
+              <rect x="92" y="116" width="94" height="24" rx="12" fill="#161615" />
+              <rect x="70" y="158" width="66" height="24" rx="12" fill="#161615" />
+              <circle cx="168" cy="170" r="15" fill="#F5B700" />
             </svg>
             <span className="font-display text-lg font-semibold tracking-tight text-ink">
               organise.

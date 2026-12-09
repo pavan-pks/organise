@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Organise</title><g transform="translate(-4.35 -4.35) scale(1.034)" fill="none">
+  
+  <path
+    fill="#161615"
+    fill-rule="evenodd"
+    d="M68 24H188A44 44 0 0 1 232 68V188A44 44 0 0 1 188 232H68A44 44 0 0 1 24 188V68A44 44 0 0 1 68 24ZM72 46A26 26 0 0 0 46 72V184A26 26 0 0 0 72 210H184A26 26 0 0 0 210 184V72A26 26 0 0 0 184 46H72Z"
+  />
+  <rect x="70" y="74" width="82" height="24" rx="12" fill="#161615" />
+  <rect x="92" y="116" width="94" height="24" rx="12" fill="#161615" />
+  <rect x="70" y="158" width="66" height="24" rx="12" fill="#161615" />
+  <circle cx="168" cy="170" r="15" fill="#F5B700" />
+</g></svg>
